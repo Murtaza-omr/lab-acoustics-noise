@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 28 — Acoustics Engineering & Noise Control Lab"
+abstract: "Interactive bilingual educational university lab (MURTAZA ENGINEERING & TECHNOLOGY LABS): sound basics and SPL with labelled free-field sound power and approximate air absorption and A-weighting, Sabine/Eyring room RT60 with room modes and Schroeder frequency, octave-band absorption materials with computed NRC, labelled mass-law and composite transmission loss, Maekawa barrier, Helmholtz and quarter-wave resonators, expansion chamber, labelled NIOSH/OSHA hearing dose with 80 dBA integration threshold, and strict CSV spectrum analysis. Simplified models are labelled with documented limits. Educational only: not certified acoustic design or compliance assessment."
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-26"
+url: "https://murtaza-omr.github.io/lab-acoustics-noise/"
+repository-code: "https://github.com/Murtaza-omr/lab-acoustics-noise"
+license: MIT
+keywords:
+  - acoustics
+  - noise control
+  - RT60
+  - room modes
+  - transmission loss
+  - hearing dose
+  - octave bands

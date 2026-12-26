@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="wave">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 28 — مختبر هندسة الصوتيات والتحكم بالضوضاء | Acoustics Engineering &amp; Noise Control Lab</title>
+<meta name="description" content="Interactive bilingual acoustics engineering and noise control lab: sound basics and SPL, room acoustics RT60 and modes, octave-band absorption materials and NRC, mass-law and composite transmission loss, Maekawa barrier, Helmholtz and quarter-wave resonators, expansion chamber, NIOSH/OSHA hearing dose, strict CSV spectrum analysis. Educational simplified models, labelled. Developer Mortada.">
+<style>
+:root{--bg:#050914;--bg2:#0a1226;--card:rgba(16,28,54,.72);--card2:rgba(20,36,68,.85);--line:rgba(125,211,252,.28);--txt:#eef6ff;--mut:#a9bedd;--em:#34d399;--cy:#7dd3fc;--vi:#c084fc;--red:#ef4444;--amber:#fbbf24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(192,132,252,.22),transparent 60%),radial-gradient(900px 550px at 8% 0%,rgba(52,211,153,.16),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 45%,var(--bg));color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 90px;position:relative;z-index:1}
+a{color:var(--cy)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px}
+.brand{font-weight:800;letter-spacing:.06em;font-size:.86rem;color:var(--cy)}
+.brand small{display:block;color:var(--mut);letter-spacing:0;font-weight:600}
+.langbtns{display:flex;gap:8px}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:linear-gradient(120deg,rgba(52,211,153,.25),rgba(125,211,252,.25),rgba(192,132,252,.28),rgba(52,211,153,.25));background-size:220% 100%;color:var(--txt);border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;animation:flow 7s linear infinite;transition:transform .18s,box-shadow .18s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(125,211,252,.28)}
+button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--em)}
+@keyframes flow{to{background-position:220% 0}}
+.hero{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:rgba(8,15,34,.78);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 42px rgba(125,211,252,.14)}
+.hero::before{content:"";position:absolute;inset:0;padding:2px;border-radius:24px;background:conic-gradient(from var(--ang,0deg),var(--em),var(--cy),var(--vi),var(--em));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinang 9s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinang{to{--ang:360deg}}
+#heroCanvas{display:block;width:100%;height:300px}
+.heroTxt{padding:6px 22px 22px;text-align:center}
+h1{margin:4px 0 6px;font-size:clamp(1.7rem,5.4vw,3.1rem);line-height:1.25;background:linear-gradient(100deg,var(--em),var(--cy),var(--vi),var(--em));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 14px rgba(125,211,252,.35))}
+.sub{color:var(--mut);max-width:860px;margin:0 auto}
+.credit{font-weight:800;color:var(--em);margin-top:10px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav.toc a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(16,28,54,.7);font-size:.9rem;font-weight:700;transition:transform .18s,box-shadow .18s}
+nav.toc a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(52,211,153,.3)}
+section.card,.dash{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 12px 34px rgba(0,0,0,.38);position:relative;overflow:hidden}
+section.card::before,.dash::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi),var(--em));background-size:220% 100%;animation:flow 6s linear infinite}
+h2{margin:2px 0 8px;font-size:clamp(1.2rem,3.4vw,1.6rem);display:flex;align-items:center;gap:10px}
+h2 .ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(125,211,252,.14);border:1px solid var(--line)}
+h2 svg{width:24px;height:24px;stroke:var(--cy);fill:none;stroke-width:1.7;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(8deg)}}
+.desc{color:var(--mut);margin:4px 0 10px}
+.eq{direction:ltr;text-align:center;font-family:Georgia,"Times New Roman",serif;background:rgba(5,10,24,.65);border:1px dashed rgba(125,211,252,.4);border-radius:12px;padding:9px 12px;margin:10px 0;color:#d9f6ff;overflow-x:auto;white-space:nowrap}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-weight:700;font-size:.92rem}
+.field .unit{color:var(--mut);font-weight:600;font-size:.82rem}
+input,select,textarea{min-width:0;background:rgba(5,10,24,.82);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.checkrow{display:flex;align-items:center;gap:9px;font-weight:700;padding-top:24px}
+.checkrow input{width:20px;height:20px;accent-color:var(--em)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.res{background:var(--card2);border:1px solid rgba(125,211,252,.22);border-radius:14px;padding:10px 13px}
+.res .k{color:var(--mut);font-size:.86rem;font-weight:700}
+.res .v{font-size:1.22rem;font-weight:800;background:linear-gradient(100deg,#a7f3d0,var(--cy),#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.res .u{color:var(--mut);font-size:.82rem;font-weight:700}
+.warn{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);color:#fde68a;border-radius:12px;padding:9px 13px;margin:10px 0}
+.warn:empty{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{color:var(--mut);font-size:.92rem;border-inline-start:3px solid var(--vi);padding-inline-start:11px;margin:10px 0}
+canvas.chart{display:block;width:100%;height:230px;background:rgba(5,10,24,.55);border:1px solid rgba(125,211,252,.2);border-radius:14px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px;margin:12px 0}
+.kpi{background:var(--card2);border:1px solid rgba(125,211,252,.25);border-radius:16px;padding:12px;position:relative;overflow:hidden;animation:pulseGlow 4.5s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.2s}.kpi:nth-child(3n+1){animation-delay:2.1s}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(125,211,252,0)}50%{box-shadow:0 0 20px rgba(125,211,252,.32)}}
+.kpi .k{color:var(--mut);font-size:.82rem;font-weight:800;min-height:2.4em}
+.kpi .v{font-size:1.28rem;font-weight:900;background:linear-gradient(100deg,#a7f3d0,var(--cy),#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.kpi .u{color:var(--mut);font-size:.8rem;font-weight:700}
+.kpi.changed{animation:kpiPop .65s ease}
+@keyframes kpiPop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.log{background:rgba(5,10,24,.6);border:1px solid rgba(125,211,252,.2);border-radius:14px;padding:10px 16px;max-height:170px;overflow:auto}
+.log li{margin:4px 0;color:var(--mut);font-size:.92rem}
+.log time{color:var(--cy);font-weight:700}
+.bars{margin:12px 0;display:grid;gap:9px}
+.barRow{display:grid;grid-template-columns:minmax(120px,220px) 1fr minmax(86px,auto);gap:10px;align-items:center;font-size:.9rem}
+.barTrack{height:18px;background:rgba(5,10,24,.75);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.barFill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi));background-size:200% 100%;animation:flow 5s linear infinite;transition:width .5s ease;min-width:0}
+.tblWrap{overflow-x:auto;border:1px solid rgba(125,211,252,.22);border-radius:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid rgba(125,211,252,.15);text-align:start;white-space:nowrap}
+th{color:var(--cy);background:rgba(10,20,44,.85)}
+textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.btnRow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);text-align:center}
+footer .big{color:var(--txt);font-weight:800}
+.heroTxt a,footer a{text-decoration:underline;text-underline-offset:3px}
+.skip{position:absolute;inset-inline-start:10px;top:-60px;z-index:80;background:#0a1226;padding:10px 16px;border-radius:10px}
+.skip:focus{top:10px}
+/* Sabouna AI */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 12px 30px rgba(239,68,68,.5);z-index:60;display:grid;place-items:center;padding:0;animation:none}
+#sabBtn:hover{transform:scale(1.07)}
+.eyes{display:flex;gap:11px}
+.eye{width:15px;height:19px;background:#fff;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.pupil{width:7px;height:9px;background:#111827;border-radius:50%;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:16px;width:min(92vw,390px);max-height:min(72vh,600px);display:none;flex-direction:column;background:rgba(8,15,34,.97);border:1px solid var(--line);border-radius:20px;z-index:61;box-shadow:0 22px 55px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.open{display:flex;animation:sabIn .3s ease}
+@keyframes sabIn{from{opacity:.35;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(100deg,rgba(239,68,68,.35),rgba(192,132,252,.3));font-weight:900}
+#sabClose{padding:8px 14px;min-height:44px;min-width:44px;border-radius:9px}
+#sabQuick{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 2px}
+#sabQuick button{font-size:.82rem;padding:10px 12px;min-height:44px;border-radius:999px}
+#sabMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:150px}
+.msg{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:rgba(52,211,153,.24);border:1px solid rgba(52,211,153,.45)}
+.msg.bot{align-self:flex-start;background:rgba(125,211,252,.15);border:1px solid rgba(125,211,252,.35)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+@media (max-width:560px){
+ .wrap{padding:10px 9px 90px}
+ .topbar{padding:4px 2px;gap:6px}.brand{font-size:.76rem}.langbtns button{padding:7px 12px;min-height:44px}
+ #heroCanvas{height:168px}
+ .heroTxt{padding:2px 12px 14px}.heroTxt h1{font-size:1.45rem}.sub{font-size:.92rem}
+ table{min-width:0}th,td{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+ .eq{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+ .kpis{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+ .barRow{grid-template-columns:1fr;gap:4px}
+ section.card,.dash{padding:14px 12px}
+ .checkrow{padding-top:2px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+canvas.chart.orbit{height:340px}
+@media (forced-colors:active){
+ h1,.res .v,.kpi .v{color:CanvasText;background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+}
+</style>
+<style>
+.tblWrap{overflow-x:auto}.warn{color:var(--amber);font-weight:700}.ok{color:var(--em);font-weight:700}.note{color:var(--mut);font-size:.92rem}
+.eq{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;background:rgba(5,9,20,.55);border:1px solid var(--line);border-radius:12px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+@media(max-width:560px){#heroCanvas{height:168px}.eq{white-space:normal;overflow-wrap:anywhere;word-break:break-word}}
+#bandTable{min-width:760px}
+.visuallyHidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#csvFile:focus-visible+label[for="csvFile"],.btnRow:has(#csvFile:focus-visible) label[for="csvFile"]{outline:3px solid var(--amber);outline-offset:2px}
+#scrollProg{position:fixed;top:0;left:0;height:4px;width:100%;z-index:90;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--em),var(--cy),var(--vi));pointer-events:none}
+section.card,.dash{transition:transform .25s ease}
+@media(prefers-reduced-motion:reduce){#scrollProg{display:none}}
+</style>
+</head>
+<body>
+<div id="scrollProg" aria-hidden="true"></div>
+<a class="skip" href="#dashboard" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<main class="wrap">
+<div class="topbar"><div class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS<small data-ar="LAB 28 — هندسة الصوتيات والتحكم بالضوضاء" data-en="LAB 28 — Acoustics Engineering &amp; Noise Control">LAB 28 — هندسة الصوتيات والتحكم بالضوضاء</small></div>
+<div class="langbtns" role="group" aria-label="Language / اللغة"><button type="button" id="langAr" aria-pressed="true">العربية</button><button type="button" id="langEn" aria-pressed="false">English</button></div></div>
+<header class="hero"><canvas id="heroCanvas" aria-hidden="true"></canvas><div class="heroTxt">
+<h1 data-ar="مختبر هندسة الصوتيات والتحكم بالضوضاء" data-en="Acoustics Engineering &amp; Noise Control Lab">مختبر هندسة الصوتيات والتحكم بالضوضاء</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي: أساسيات الصوت ومستوى ضغط الصوت، صوتيات الغرف وزمن الصدى RT60 وأنماط الغرفة، الامتصاص والمواد لكل نطاق أوكتاف، التحكم بالضوضاء (قانون الكتلة والحاجز والرنانات)، التعرض السمعي وجرعة NIOSH/OSHA، وتحليل طيف CSV حقيقي — بحسابات صحيحة وحدود نموذج موثقة ونماذج مبسطة موسومة صراحة." data-en="An interactive university lab: sound basics and SPL, room acoustics with RT60 and room modes, absorption and materials per octave band, noise control (mass law, barrier, resonators), hearing exposure with NIOSH/OSHA dose, and real CSV spectrum analysis — with correct mathematics, documented model limits and explicitly labelled simplified models.">مختبر جامعي تفاعلي: أساسيات الصوت ومستوى ضغط الصوت، صوتيات الغرف وزمن الصدى RT60 وأنماط الغرفة، الامتصاص والمواد لكل نطاق أوكتاف، التحكم بالضوضاء (قانون الكتلة والحاجز والرنانات)، التعرض السمعي وجرعة NIOSH/OSHA، وتحليل طيف CSV حقيقي — بحسابات صحيحة وحدود نموذج موثقة ونماذج مبسطة موسومة صراحة.</p>
+<p class="credit"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA</p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-acoustics-noise" data-ar="المستودع" data-en="Repository">المستودع</a></p>
+</div></header>
+<section class="dash" id="dashboard" tabindex="-1"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg></span><span data-ar="لوحة التحكم الحية" data-en="Live dashboard">لوحة التحكم الحية</span></h2><p class="desc" data-ar="14 مؤشراً محسوباً فوراً من مدخلاتك الحية في كل الأقسام أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم مباشرة." data-en="14 indicators computed instantly from your live inputs in every section below — change any value and the dashboard and plots update immediately.">14 مؤشراً محسوباً فوراً من مدخلاتك الحية في كل الأقسام أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم مباشرة.</p><div class="kpis"><div class="kpi"><div class="k" data-ar="سرعة الصوت c" data-en="Speed of sound c">سرعة الصوت c</div><div class="v" id="kC">—</div><div class="u">m/s</div></div><div class="kpi"><div class="k" data-ar="SPL عند المسافة الثانية (تقريبي)" data-en="SPL at second distance (approx)">SPL عند المسافة الثانية (تقريبي)</div><div class="v" id="kSpl2">—</div><div class="u">dB</div></div><div class="kpi"><div class="k" data-ar="مستوى قدرة الصوت Lw (تقريبي)" data-en="Sound power level Lw (approx)">مستوى قدرة الصوت Lw (تقريبي)</div><div class="v" id="kLw">—</div><div class="u">dB re 1pW</div></div><div class="kpi"><div class="k" data-ar="مجموع المصادر (لوغاريتمي)" data-en="Combined sources (log sum)">مجموع المصادر (لوغاريتمي)</div><div class="v" id="kLsum">—</div><div class="u">dB</div></div><div class="kpi"><div class="k" data-ar="RT60 سابين" data-en="RT60 Sabine">RT60 سابين</div><div class="v" id="kRtSab">—</div><div class="u">s</div></div><div class="kpi"><div class="k" data-ar="RT60 آيرينغ" data-en="RT60 Eyring">RT60 آيرينغ</div><div class="v" id="kRtEyr">—</div><div class="u">s</div></div><div class="kpi"><div class="k" data-ar="تردد شرودر" data-en="Schroeder frequency">تردد شرودر</div><div class="v" id="kSch">—</div><div class="u">Hz</div></div><div class="kpi"><div class="k" data-ar="المسافة الحرجة" data-en="Critical distance">المسافة الحرجة</div><div class="v" id="kDc">—</div><div class="u">m</div></div><div class="kpi"><div class="k" data-ar="NRC مادة السقف" data-en="Ceiling material NRC">NRC مادة السقف</div><div class="v" id="kNrc">—</div><div class="u">—</div></div><div class="kpi"><div class="k" data-ar="فقد النقل (قانون الكتلة)" data-en="Transmission loss (mass law)">فقد النقل (قانون الكتلة)</div><div class="v" id="kTl">—</div><div class="u">dB</div></div><div class="kpi"><div class="k" data-ar="فقد النقل المركّب" data-en="Composite TL">فقد النقل المركّب</div><div class="v" id="kTlComp">—</div><div class="u">dB</div></div><div class="kpi"><div class="k" data-ar="فقد إدخال الحاجز (تقريبي)" data-en="Barrier insertion loss (approx)">فقد إدخال الحاجز (تقريبي)</div><div class="v" id="kBarrier">—</div><div class="u">dB</div></div><div class="kpi"><div class="k" data-ar="Leq التعرض" data-en="Exposure Leq">Leq التعرض</div><div class="v" id="kLeq">—</div><div class="u">dBA</div></div><div class="kpi"><div class="k" data-ar="جرعة NIOSH" data-en="NIOSH dose">جرعة NIOSH</div><div class="v" id="kDose">—</div><div class="u">%</div></div></div><div class="btnRow"><button type="button" id="expCsv" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button><button type="button" id="expJson" data-ar="تصدير JSON" data-en="Export JSON">تصدير JSON</button></div>
+<p class="note" data-ar="التصدير منظّف ضد حقن الصيغ ويحمل علم صلاحية موثقاً: valid=true فقط إذا كانت كل المدخلات الأساسية في الأقسام 1–5 صالحة فيزيائياً وبلا فيض مشتق، وبيانات CSV إن حُلّلت صالحة. النماذج المبسطة الموسومة والعيّنة الاصطناعية الموسومة تُعلَّم منفصلاً ولا تبطل وحدها." data-en="Exports are sanitised against formula injection and carry a documented validity flag: valid=true only when all core inputs in sections 1–5 are physically valid with no derived overflow, and analysed CSV data (if any) is valid. Labelled simplified models and the labelled synthetic sample are flagged separately and do not by themselves invalidate.">التصدير منظّف ضد حقن الصيغ ويحمل علم صلاحية موثقاً: valid=true فقط إذا كانت كل المدخلات الأساسية في الأقسام 1–5 صالحة فيزيائياً وبلا فيض مشتق، وبيانات CSV إن حُلّلت صالحة.</p>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3><ul class="log" id="eventLog"></ul></section>
+<nav class="toc" aria-label="Sections / الأقسام">
+<a href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#basics" data-ar="أساسيات الصوت وSPL" data-en="Sound basics &amp; SPL">أساسيات الصوت وSPL</a>
+<a href="#room" data-ar="صوتيات الغرفة" data-en="Room acoustics">صوتيات الغرفة</a>
+<a href="#materials" data-ar="الامتصاص والمواد" data-en="Absorption &amp; materials">الامتصاص والمواد</a>
+<a href="#control" data-ar="التحكم بالضوضاء" data-en="Noise control">التحكم بالضوضاء</a>
+<a href="#hearing" data-ar="السمع والتعرض" data-en="Hearing &amp; exposure">السمع والتعرض</a>
+<a href="#csv" data-ar="طيف CSV" data-en="CSV spectrum">طيف CSV</a>
+<a href="#theory" data-ar="النظرية والمراجع" data-en="Theory &amp; references">النظرية والمراجع</a>
+</nav>
+<section class="card" id="basics"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15 9c1.5 1.5 1.5 4.5 0 6M18 7c2.5 2.5 2.5 7.5 0 10"/></svg></span><span data-ar="1) أساسيات الصوت ومستوى ضغط الصوت SPL" data-en="1) Sound basics & sound pressure level (SPL)">1) أساسيات الصوت ومستوى ضغط الصوت SPL</span></h2>
+<p class="desc" data-ar="سرعة صوت من الحرارة، طول موجة ودورة، SPL من الضغط، شدة وقدرة صوت، توهين مسافة (تربيع عكسي + امتصاص جوي تقريبي موسوم)، جمع مصادر غير مترابطة، وترجيح A تقريبي موسوم." data-en="Speed of sound from temperature, wavelength and period, SPL from pressure, intensity and sound power, distance attenuation (inverse-square + labelled approximate air absorption), incoherent source summation, and labelled approximate A-weighting.">سرعة صوت من الحرارة، طول موجة ودورة، SPL من الضغط، شدة وقدرة صوت، توهين مسافة (تربيع عكسي + امتصاص جوي تقريبي موسوم)، جمع مصادر غير مترابطة، وترجيح A تقريبي موسوم.</p>
+<div class="eq" data-ar="c=331.3·√(1+T/273.15) · λ=c/f · SPL=20·log10(p/20µPa) · I=p²/(ρc) · Lw≈SPL+20·log10(r)+10·log10(4π)+10·log10(400/(ρc)) (مجال حر تقريبي، موسوم)" data-en="c=331.3·√(1+T/273.15) · λ=c/f · SPL=20·log10(p/20µPa) · I=p²/(ρc) · Lw≈SPL+20·log10(r)+10·log10(4π)+10·log10(400/(ρc)) (approx. free field, labelled)">c=331.3·√(1+T/273.15) · λ=c/f · SPL=20·log10(p/20µPa) · I=p²/(ρc) · Lw≈SPL+20·log10(r)+10·log10(4π)+10·log10(400/(ρc)) (مجال حر تقريبي، موسوم)</div>
+<div class="ctl"><div class="field"><label for="temp"><span data-ar="حرارة الهواء T" data-en="Air temperature T">حرارة الهواء T</span> <span class="unit">°C</span></label><input id="temp" type="number" step="any" value="20" inputmode="decimal"></div><div class="field"><label for="freq"><span data-ar="التردد f" data-en="Frequency f">التردد f</span> <span class="unit">Hz</span></label><input id="freq" type="number" step="any" value="1000" inputmode="decimal"></div><div class="field"><label for="press"><span data-ar="ضغط الصوت الفعّال p (rms)" data-en="RMS sound pressure p">ضغط الصوت الفعّال p (rms)</span> <span class="unit">Pa</span></label><input id="press" type="number" step="any" value="0.2" inputmode="decimal"></div><div class="field"><label for="r1"><span data-ar="مسافة القياس r1" data-en="Measurement distance r1">مسافة القياس r1</span> <span class="unit">m</span></label><input id="r1" type="number" step="any" value="1" inputmode="decimal"></div><div class="field"><label for="r2"><span data-ar="المسافة الثانية r2" data-en="Second distance r2">المسافة الثانية r2</span> <span class="unit">m</span></label><input id="r2" type="number" step="any" value="4" inputmode="decimal"></div><div class="field"><label for="alphaAir"><span data-ar="امتصاص جوي تقريبي (موسوم)" data-en="Approx. air absorption (labelled)">امتصاص جوي تقريبي (موسوم)</span> <span class="unit">dB/m</span></label><input id="alphaAir" type="number" step="any" value="0.005" inputmode="decimal"></div><div class="field"><label for="src1"><span data-ar="مستوى المصدر 1" data-en="Source 1 level">مستوى المصدر 1</span> <span class="unit">dB</span></label><input id="src1" type="number" step="any" value="80" inputmode="decimal"></div><div class="field"><label for="src2"><span data-ar="مستوى المصدر 2" data-en="Source 2 level">مستوى المصدر 2</span> <span class="unit">dB</span></label><input id="src2" type="number" step="any" value="80" inputmode="decimal"></div><div class="field"><label for="src3"><span data-ar="مستوى المصدر 3" data-en="Source 3 level">مستوى المصدر 3</span> <span class="unit">dB</span></label><input id="src3" type="number" step="any" value="77" inputmode="decimal"></div></div>
+<div class="warn" role="alert" id="basicsWarn"></div>
+<div class="results"><div class="res"><div class="k" data-ar="سرعة الصوت c" data-en="Speed of sound c">سرعة الصوت c</div><div class="v" id="rC">—</div><div class="u">m/s</div></div><div class="res"><div class="k" data-ar="طول الموجة λ" data-en="Wavelength λ">طول الموجة λ</div><div class="v" id="rLambda">—</div><div class="u">m</div></div><div class="res"><div class="k" data-ar="الدورة T" data-en="Period T">الدورة T</div><div class="v" id="rPeriod">—</div><div class="u">ms</div></div><div class="res"><div class="k" data-ar="SPL عند r1" data-en="SPL at r1">SPL عند r1</div><div class="v" id="rSpl1">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="SPL عند r2 (تقريبي موسوم)" data-en="SPL at r2 (labelled approx.)">SPL عند r2 (تقريبي موسوم)</div><div class="v" id="rSpl2">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="الشدة I عند r1" data-en="Intensity I at r1">الشدة I عند r1</div><div class="v" id="rIntensity">—</div><div class="u">W/m²</div></div><div class="res"><div class="k" data-ar="مستوى قدرة الصوت Lw (مجال حر موسوم)" data-en="Sound power level Lw (labelled free field)">مستوى قدرة الصوت Lw (مجال حر موسوم)</div><div class="v" id="rLw">—</div><div class="u">dB re 1pW</div></div><div class="res"><div class="k" data-ar="قدرة الصوت W" data-en="Sound power W">قدرة الصوت W</div><div class="v" id="rPower">—</div><div class="u">W</div></div><div class="res"><div class="k" data-ar="مجموع المصادر الثلاثة (لوغاريتمي)" data-en="Sum of three sources (logarithmic)">مجموع المصادر الثلاثة (لوغاريتمي)</div><div class="v" id="rLsum">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="تصحيح الترجيح A عند f (تقريبي موسوم)" data-en="A-weighting correction at f (labelled approx.)">تصحيح الترجيح A عند f (تقريبي موسوم)</div><div class="v" id="rAweight">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="SPL مرجّح A عند r1 (تقريبي)" data-en="A-weighted SPL at r1 (approx.)">SPL مرجّح A عند r1 (تقريبي)</div><div class="v" id="rSplA">—</div><div class="u">dBA</div></div><div class="res"><div class="k" data-ar="كثافة الهواء ρ" data-en="Air density ρ">كثافة الهواء ρ</div><div class="v" id="rRho">—</div><div class="u">kg/m³</div></div></div>
+<canvas class="chart" id="distPlot" role="img" data-ar-label="رسم SPL مقابل المسافة" data-en-label="SPL versus distance plot" aria-label="رسم SPL مقابل المسافة"></canvas><p class="note" data-ar="نماذج مبسطة موسومة: c من صيغة الغاز المثالي الجاف (بلا رطوبة)؛ Lw يفترض مصدراً نقطياً في مجال حر (10·log10(4π)≈11 dB زائد حد الاتساق 10·log10(400/(ρc))) فلا يصح داخل غرفة صدى؛ توهين المسافة تربيع عكسي لمصدر نقطي زائد امتصاص جوي خطي تقريبي بمعامل تدخله أنت (القيم الحقيقية تعتمد على التردد والحرارة والرطوبة، ISO 9613-1)؛ جمع المصادر يفترض مصادر غير مترابطة (طاقة)؛ الترجيح A بصيغة IEC التقريبية الشائعة، وعند 1000 Hz يساوي ≈0 dB بالتعريف." data-en="Labelled simplified models: c from the dry ideal-gas formula (no humidity); Lw assumes a free-field point source (10·log10(4π)≈11 dB plus the consistency term 10·log10(400/(ρc))) so it is invalid inside a reverberant room; distance attenuation is point-source inverse-square plus a linear approximate air-absorption coefficient you enter (real values depend on frequency, temperature and humidity, ISO 9613-1); source summation assumes incoherent (energy) sources; A-weighting uses the common IEC approximate formula and equals ≈0 dB at 1000 Hz by definition.">نماذج مبسطة موسومة: c من صيغة الغاز المثالي الجاف (بلا رطوبة)؛ Lw يفترض مصدراً نقطياً في مجال حر (10·log10(4π)≈11 dB زائد حد الاتساق 10·log10(400/(ρc))) فلا يصح داخل غرفة صدى؛ توهين المسافة تربيع عكسي لمصدر نقطي زائد امتصاص جوي خطي تقريبي بمعامل تدخله أنت (القيم الحقيقية تعتمد على التردد والحرارة والرطوبة، ISO 9613-1)؛ جمع المصادر يفترض مصادر غير مترابطة (طاقة)؛ الترجيح A بصيغة IEC التقريبية الشائعة، وعند 1000 Hz يساوي ≈0 dB بالتعريف.</p></section>
+<section class="card" id="room"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V6l8-2 8 2v14"/><path d="M4 20h16M9 20v-6h6v6"/></svg></span><span data-ar="2) صوتيات الغرفة — RT60 وأنماط الغرفة" data-en="2) Room acoustics — RT60 & room modes">2) صوتيات الغرفة — RT60 وأنماط الغرفة</span></h2>
+<p class="desc" data-ar="أبعاد الغرفة تعطي الحجم والمساحات، زمن صدى سابين وآيرينغ، متوسط امتصاص، مسافة حرجة، تردد شرودر، وأول أنماط الغرفة (محورية ومماسية ومائلة) مرتبة. يستخدم سرعة الصوت من القسم 1." data-en="Room dimensions give volume and areas, Sabine and Eyring RT60, mean absorption, critical distance, Schroeder frequency, and the first room modes (axial, tangential, oblique) sorted. Uses speed of sound from section 1.">أبعاد الغرفة تعطي الحجم والمساحات، زمن صدى سابين وآيرينغ، متوسط امتصاص، مسافة حرجة، تردد شرودر، وأول أنماط الغرفة (محورية ومماسية ومائلة) مرتبة. يستخدم سرعة الصوت من القسم 1.</p>
+<div class="eq">RT60,Sabine=0.161·V/A · RT60,Eyring=−0.161·V/(S·ln(1−ᾱ)) · f_mode=(c/2)·√((nx/Lx)²+(ny/Ly)²+(nz/Lz)²) · f_s=2000·√(RT60/V)</div>
+<div class="ctl"><div class="field"><label for="lx"><span data-ar="طول الغرفة Lx" data-en="Room length Lx">طول الغرفة Lx</span> <span class="unit">m</span></label><input id="lx" type="number" step="any" value="6" inputmode="decimal"></div><div class="field"><label for="ly"><span data-ar="عرض الغرفة Ly" data-en="Room width Ly">عرض الغرفة Ly</span> <span class="unit">m</span></label><input id="ly" type="number" step="any" value="4" inputmode="decimal"></div><div class="field"><label for="lz"><span data-ar="ارتفاع الغرفة Lz" data-en="Room height Lz">ارتفاع الغرفة Lz</span> <span class="unit">m</span></label><input id="lz" type="number" step="any" value="3" inputmode="decimal"></div><div class="field"><label for="alphaMean"><span data-ar="متوسط معامل الامتصاص ᾱ" data-en="Mean absorption coefficient ᾱ">متوسط معامل الامتصاص ᾱ</span> <span class="unit">—</span></label><input id="alphaMean" type="number" step="any" value="0.2" inputmode="decimal"></div><div class="field"><label for="directQ"><span data-ar="عامل الاتجاهية Q للمصدر" data-en="Source directivity factor Q">عامل الاتجاهية Q للمصدر</span> <span class="unit">—</span></label><input id="directQ" type="number" step="any" value="2" inputmode="decimal"></div></div>
+<div class="warn" role="alert" id="roomWarn"></div>
+<div class="results"><div class="res"><div class="k" data-ar="حجم الغرفة V" data-en="Room volume V">حجم الغرفة V</div><div class="v" id="rVol">—</div><div class="u">m³</div></div><div class="res"><div class="k" data-ar="المساحة الكلية S" data-en="Total surface area S">المساحة الكلية S</div><div class="v" id="rSurf">—</div><div class="u">m²</div></div><div class="res"><div class="k" data-ar="الامتصاص الكلي A=ᾱS" data-en="Total absorption A=ᾱS">الامتصاص الكلي A=ᾱS</div><div class="v" id="rAbsorb">—</div><div class="u">m² Sabine</div></div><div class="res"><div class="k" data-ar="RT60 سابين" data-en="RT60 Sabine">RT60 سابين</div><div class="v" id="rRtSab">—</div><div class="u">s</div></div><div class="res"><div class="k" data-ar="RT60 آيرينغ" data-en="RT60 Eyring">RT60 آيرينغ</div><div class="v" id="rRtEyr">—</div><div class="u">s</div></div><div class="res"><div class="k" data-ar="متوسط المسار الحر 4V/S" data-en="Mean free path 4V/S">متوسط المسار الحر 4V/S</div><div class="v" id="rMfp">—</div><div class="u">m</div></div><div class="res"><div class="k" data-ar="المسافة الحرجة (تقريبية موسومة)" data-en="Critical distance (labelled approx.)">المسافة الحرجة (تقريبية موسومة)</div><div class="v" id="rDc">—</div><div class="u">m</div></div><div class="res"><div class="k" data-ar="تردد شرودر (تقريبي موسوم)" data-en="Schroeder frequency (labelled approx.)">تردد شرودر (تقريبي موسوم)</div><div class="v" id="rSch">—</div><div class="u">Hz</div></div><div class="res"><div class="k" data-ar="أدنى نمط محوري" data-en="Lowest axial mode">أدنى نمط محوري</div><div class="v" id="rMode1">—</div><div class="u">Hz</div></div><div class="res"><div class="k" data-ar="أنماط محسوبة دون شرودر (nx,ny,nz≤3)" data-en="Computed modes below Schroeder (nx,ny,nz≤3)">أنماط محسوبة دون شرودر (nx,ny,nz≤3)</div><div class="v" id="rModesBelow">—</div><div class="u">—</div></div></div>
+<canvas class="chart" id="modePlot" role="img" data-ar-label="رسم ترددات أنماط الغرفة" data-en-label="Room mode frequencies plot" aria-label="رسم ترددات أنماط الغرفة"></canvas><div class="tblWrap" tabindex="0"><table id="modeTable" data-ar-label="جدول أنماط الغرفة" data-en-label="Room modes table" aria-label="جدول أنماط الغرفة"></table></div><p class="note" data-ar="نماذج مبسطة موسومة: سابين يفترض مجالاً منتشراً وامتصاصاً موزعاً وينهار عند ᾱ مرتفع أو غرف غير منتظمة؛ آيرينغ يصحح جزئياً ويذهب إلى الصفر عند ᾱ→1؛ المسافة الحرجة Dc=√(Q·A/(16π)) تقريب مجال منتشر؛ تردد شرودر fs=2000·√(RT60/V) تقريب شائع؛ الأنماط لغرفة مستطيلة بجدران صلبة تماماً وبلا أثاث، معروضة لأوامر nx,ny,nz≤3 فقط (ليست كل الأنماط)." data-en="Labelled simplified models: Sabine assumes a diffuse field with distributed absorption and breaks down at high ᾱ or irregular rooms; Eyring partially corrects and tends to zero as ᾱ→1; critical distance Dc=√(Q·A/(16π)) is a diffuse-field approximation; Schroeder frequency fs=2000·√(RT60/V) is a common approximation; modes are for a rectangular room with perfectly rigid walls and no furniture, shown for orders nx,ny,nz≤3 only (not all modes).">نماذج مبسطة موسومة: سابين يفترض مجالاً منتشراً وامتصاصاً موزعاً وينهار عند ᾱ مرتفع أو غرف غير منتظمة؛ آيرينغ يصحح جزئياً ويذهب إلى الصفر عند ᾱ→1؛ المسافة الحرجة Dc=√(Q·A/(16π)) تقريب مجال منتشر؛ تردد شرودر fs=2000·√(RT60/V) تقريب شائع؛ الأنماط لغرفة مستطيلة بجدران صلبة تماماً وبلا أثاث، معروضة لأوامر nx,ny,nz≤3 فقط (ليست كل الأنماط).</p></section>
+<section class="card" id="materials"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M14 10v4M10 16v4"/></svg></span><span data-ar="3) الامتصاص والمواد لكل نطاق أوكتاف" data-en="3) Absorption & materials per octave band">3) الامتصاص والمواد لكل نطاق أوكتاف</span></h2>
+<p class="desc" data-ar="مواد أرضية وسقف وجدران من إعدادات مسبقة بقيم α نموذجية من كتب (موسومة) لنطاقات 125–4000 Hz، باستخدام أبعاد غرفة القسم 2: امتصاص كلي وRT60 سابين لكل نطاق، NRC محسوب، وامتصاص إضافي مطلوب لهدف RT60." data-en="Floor, ceiling and wall materials from presets with typical textbook α values (labelled) for 125–4000 Hz bands, using section 2 room dimensions: total absorption and Sabine RT60 per band, computed NRC, and added absorption required for a target RT60.">مواد أرضية وسقف وجدران من إعدادات مسبقة بقيم α نموذجية من كتب (موسومة) لنطاقات 125–4000 Hz، باستخدام أبعاد غرفة القسم 2: امتصاص كلي وRT60 سابين لكل نطاق، NRC محسوب، وامتصاص إضافي مطلوب لهدف RT60.</p>
+<div class="eq">A_band=Σ S_i·α_i,band · RT60,band=0.161·V/A_band · NRC=round0.05(mean α 250–2000 Hz) · A_req=0.161·V/RT_target−A_500</div>
+<div class="ctl"><div class="field"><label for="matFloor"><span data-ar="مادة الأرضية" data-en="Floor material">مادة الأرضية</span></label><select id="matFloor"><option value="concrete" data-ar="خرسانة مطلية" data-en="Painted concrete">خرسانة مطلية</option><option value="gypsum" data-ar="لوح جبس" data-en="Gypsum board">لوح جبس</option><option value="glass" data-ar="زجاج" data-en="Glass">زجاج</option><option value="brick" data-ar="طابوق مكشوف" data-en="Exposed brick">طابوق مكشوف</option><option value="carpet" selected data-ar="سجاد على خرسانة" data-en="Carpet on concrete">سجاد على خرسانة</option><option value="wood" data-ar="ألواح خشب" data-en="Wood panelling">ألواح خشب</option><option value="curtain" data-ar="ستارة ثقيلة" data-en="Heavy curtain">ستارة ثقيلة</option><option value="tile" data-ar="بلاط صوتي (سقف)" data-en="Acoustic ceiling tile">بلاط صوتي (سقف)</option><option value="panel" data-ar="لوح امتصاص صوتي" data-en="Acoustic absorber panel">لوح امتصاص صوتي</option></select></div><div class="field"><label for="matCeil"><span data-ar="مادة السقف" data-en="Ceiling material">مادة السقف</span></label><select id="matCeil"><option value="concrete" data-ar="خرسانة مطلية" data-en="Painted concrete">خرسانة مطلية</option><option value="gypsum" data-ar="لوح جبس" data-en="Gypsum board">لوح جبس</option><option value="glass" data-ar="زجاج" data-en="Glass">زجاج</option><option value="brick" data-ar="طابوق مكشوف" data-en="Exposed brick">طابوق مكشوف</option><option value="carpet" data-ar="سجاد على خرسانة" data-en="Carpet on concrete">سجاد على خرسانة</option><option value="wood" data-ar="ألواح خشب" data-en="Wood panelling">ألواح خشب</option><option value="curtain" data-ar="ستارة ثقيلة" data-en="Heavy curtain">ستارة ثقيلة</option><option value="tile" selected data-ar="بلاط صوتي (سقف)" data-en="Acoustic ceiling tile">بلاط صوتي (سقف)</option><option value="panel" data-ar="لوح امتصاص صوتي" data-en="Acoustic absorber panel">لوح امتصاص صوتي</option></select></div><div class="field"><label for="matWall"><span data-ar="مادة الجدران" data-en="Wall material">مادة الجدران</span></label><select id="matWall"><option value="concrete" data-ar="خرسانة مطلية" data-en="Painted concrete">خرسانة مطلية</option><option value="gypsum" selected data-ar="لوح جبس" data-en="Gypsum board">لوح جبس</option><option value="glass" data-ar="زجاج" data-en="Glass">زجاج</option><option value="brick" data-ar="طابوق مكشوف" data-en="Exposed brick">طابوق مكشوف</option><option value="carpet" data-ar="سجاد على خرسانة" data-en="Carpet on concrete">سجاد على خرسانة</option><option value="wood" data-ar="ألواح خشب" data-en="Wood panelling">ألواح خشب</option><option value="curtain" data-ar="ستارة ثقيلة" data-en="Heavy curtain">ستارة ثقيلة</option><option value="tile" data-ar="بلاط صوتي (سقف)" data-en="Acoustic ceiling tile">بلاط صوتي (سقف)</option><option value="panel" data-ar="لوح امتصاص صوتي" data-en="Acoustic absorber panel">لوح امتصاص صوتي</option></select></div><div class="field"><label for="matPanel"><span data-ar="مادة لوح الامتصاص الإضافي" data-en="Added absorber panel material">مادة لوح الامتصاص الإضافي</span></label><select id="matPanel"><option value="concrete" data-ar="خرسانة مطلية" data-en="Painted concrete">خرسانة مطلية</option><option value="gypsum" data-ar="لوح جبس" data-en="Gypsum board">لوح جبس</option><option value="glass" data-ar="زجاج" data-en="Glass">زجاج</option><option value="brick" data-ar="طابوق مكشوف" data-en="Exposed brick">طابوق مكشوف</option><option value="carpet" data-ar="سجاد على خرسانة" data-en="Carpet on concrete">سجاد على خرسانة</option><option value="wood" data-ar="ألواح خشب" data-en="Wood panelling">ألواح خشب</option><option value="curtain" data-ar="ستارة ثقيلة" data-en="Heavy curtain">ستارة ثقيلة</option><option value="tile" data-ar="بلاط صوتي (سقف)" data-en="Acoustic ceiling tile">بلاط صوتي (سقف)</option><option value="panel" selected data-ar="لوح امتصاص صوتي" data-en="Acoustic absorber panel">لوح امتصاص صوتي</option></select></div><div class="field"><label for="panelArea"><span data-ar="مساحة ألواح إضافية مركّبة" data-en="Installed added panel area">مساحة ألواح إضافية مركّبة</span> <span class="unit">m²</span></label><input id="panelArea" type="number" step="any" value="0" inputmode="decimal"></div><div class="field"><label for="rtTarget"><span data-ar="هدف RT60 عند 500 Hz" data-en="Target RT60 at 500 Hz">هدف RT60 عند 500 Hz</span> <span class="unit">s</span></label><input id="rtTarget" type="number" step="any" value="0.6" inputmode="decimal"></div></div>
+<div class="warn" role="alert" id="matWarn"></div>
+<div class="results"><div class="res"><div class="k" data-ar="NRC مادة السقف (محسوب)" data-en="Ceiling material NRC (computed)">NRC مادة السقف (محسوب)</div><div class="v" id="rNrcCeil">—</div><div class="u">—</div></div><div class="res"><div class="k" data-ar="NRC لوح الامتصاص (محسوب)" data-en="Absorber panel NRC (computed)">NRC لوح الامتصاص (محسوب)</div><div class="v" id="rNrcPanel">—</div><div class="u">—</div></div><div class="res"><div class="k" data-ar="الامتصاص الكلي عند 500 Hz" data-en="Total absorption at 500 Hz">الامتصاص الكلي عند 500 Hz</div><div class="v" id="rA500">—</div><div class="u">m² Sabine</div></div><div class="res"><div class="k" data-ar="RT60 عند 500 Hz" data-en="RT60 at 500 Hz">RT60 عند 500 Hz</div><div class="v" id="rRt500">—</div><div class="u">s</div></div><div class="res"><div class="k" data-ar="امتصاص إضافي مطلوب للهدف (500 Hz)" data-en="Added absorption required for target (500 Hz)">امتصاص إضافي مطلوب للهدف (500 Hz)</div><div class="v" id="rAreq">—</div><div class="u">m² Sabine</div></div><div class="res"><div class="k" data-ar="مساحة لوح مطلوبة تقريباً (موسوم)" data-en="Approx. panel area required (labelled)">مساحة لوح مطلوبة تقريباً (موسوم)</div><div class="v" id="rPanelReq">—</div><div class="u">m²</div></div></div>
+<canvas class="chart" id="bandPlot" role="img" data-ar-label="رسم RT60 لكل نطاق" data-en-label="RT60 per octave band plot" aria-label="رسم RT60 لكل نطاق"></canvas><div class="tblWrap" tabindex="0"><table id="bandTable" data-ar-label="جدول امتصاص النطاقات" data-en-label="Octave band absorption table" aria-label="جدول امتصاص النطاقات"></table></div><p class="note" data-ar="قيم α إعدادات نموذجية من جداول كتب شائعة (موسومة) — ليست قياسات منتج حقيقي وتتغير بالتركيب والسماكة والتركيب على فراغ هوائي. RT60 لكل نطاق بسابين (مجال منتشر مبسط). NRC متوسط α عند 250/500/1000/2000 Hz مقرباً لأقرب 0.05. مساحة اللوح المطلوبة = A_req/α_panel,500 تقريب موسوم يفترض أن اللوح يُضاف فوق سطح شبه عديم الامتصاص؛ إن غطى سطحاً ماصاً فالمساحة الحقيقية أكبر." data-en="α values are typical presets from common textbook tables (labelled) — not measurements of a real product, and they change with mounting, thickness and air gap. Per-band RT60 uses Sabine (simplified diffuse field). NRC is the mean α at 250/500/1000/2000 Hz rounded to the nearest 0.05. Required panel area = A_req/α_panel,500 is a labelled approximation assuming panels are added over a near-non-absorbing surface; covering an absorbing surface needs more area.">قيم α إعدادات نموذجية من جداول كتب شائعة (موسومة) — ليست قياسات منتج حقيقي وتتغير بالتركيب والسماكة والتركيب على فراغ هوائي. RT60 لكل نطاق بسابين (مجال منتشر مبسط). NRC متوسط α عند 250/500/1000/2000 Hz مقرباً لأقرب 0.05. مساحة اللوح المطلوبة = A_req/α_panel,500 تقريب موسوم يفترض أن اللوح يُضاف فوق سطح شبه عديم الامتصاص؛ إن غطى سطحاً ماصاً فالمساحة الحقيقية أكبر.</p></section>
+<section class="card" id="control"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V8l7-4 7 4v12"/><path d="M5 20h14M12 4v16"/></svg></span><span data-ar="4) التحكم بالضوضاء — فقد نقل وحاجز ورنانات" data-en="4) Noise control — transmission loss, barrier & resonators">4) التحكم بالضوضاء — فقد نقل وحاجز ورنانات</span></h2>
+<p class="desc" data-ar="فقد نقل بقانون الكتلة (تقريبي موسوم)، فقد مركّب لجدار+نافذة بترجيح τ بالمساحة، فقد إدخال من مستويين قبل/بعد وحاجز حيود مايكاوا (تقريبي موسوم)، رنان هيلمهولتز، أنبوب ربع موجة، وغرفة توسع. يستخدم c من القسم 1." data-en="Mass-law transmission loss (labelled approx.), composite wall+window TL by area-weighted τ, insertion loss from before/after levels and a Maekawa diffraction barrier (labelled approx.), Helmholtz resonator, quarter-wave tube, and expansion chamber. Uses c from section 1.">فقد نقل بقانون الكتلة (تقريبي موسوم)، فقد مركّب لجدار+نافذة بترجيح τ بالمساحة، فقد إدخال من مستويين قبل/بعد وحاجز حيود مايكاوا (تقريبي موسوم)، رنان هيلمهولتز، أنبوب ربع موجة، وغرفة توسع. يستخدم c من القسم 1.</p>
+<div class="eq" data-ar="TL≈20·log10(f·m)−47 dB (قانون الكتلة، موسوم) · τ_avg=ΣS_iτ_i/ΣS_i · N=2δ/λ بإشارة δ حسب خط الرؤية، IL_barrier≈10·log10(3+20N) عند N>0 وصفر عند/أسفل خط الرؤية (مايكاوا، موسوم) · f_H=(c/2π)·√(S/(V·L_eff))" data-en="TL≈20·log10(f·m)−47 dB (mass law, labelled) · τ_avg=ΣS_iτ_i/ΣS_i · N=2δ/λ with δ signed by line of sight, IL_barrier≈10·log10(3+20N) for N&gt;0 and 0 at/below line of sight (Maekawa, labelled) · f_H=(c/2π)·√(S/(V·L_eff))">TL≈20·log10(f·m)−47 dB (قانون الكتلة، موسوم) · τ_avg=ΣS_iτ_i/ΣS_i · N=2δ/λ بإشارة δ حسب خط الرؤية، IL_barrier≈10·log10(3+20N) عند N&gt;0 وصفر عند/أسفل خط الرؤية (مايكاوا، موسوم) · f_H=(c/2π)·√(S/(V·L_eff))</div>
+<div class="ctl"><div class="field"><label for="tlFreq"><span data-ar="تردد حساب فقد النقل" data-en="TL calculation frequency">تردد حساب فقد النقل</span> <span class="unit">Hz</span></label><input id="tlFreq" type="number" step="any" value="500" inputmode="decimal"></div><div class="field"><label for="surfMass"><span data-ar="الكتلة السطحية للجدار m" data-en="Wall surface mass m">الكتلة السطحية للجدار m</span> <span class="unit">kg/m²</span></label><input id="surfMass" type="number" step="any" value="200" inputmode="decimal"></div><div class="field"><label for="wallArea"><span data-ar="مساحة الجدار (بلا نافذة)" data-en="Wall area (excluding window)">مساحة الجدار (بلا نافذة)</span> <span class="unit">m²</span></label><input id="wallArea" type="number" step="any" value="18" inputmode="decimal"></div><div class="field"><label for="winArea"><span data-ar="مساحة النافذة" data-en="Window area">مساحة النافذة</span> <span class="unit">m²</span></label><input id="winArea" type="number" step="any" value="2" inputmode="decimal"></div><div class="field"><label for="winTl"><span data-ar="فقد نقل النافذة عند f" data-en="Window TL at f">فقد نقل النافذة عند f</span> <span class="unit">dB</span></label><input id="winTl" type="number" step="any" value="25" inputmode="decimal"></div><div class="field"><label for="lvlBefore"><span data-ar="مستوى قبل المعالجة" data-en="Level before treatment">مستوى قبل المعالجة</span> <span class="unit">dB</span></label><input id="lvlBefore" type="number" step="any" value="90" inputmode="decimal"></div><div class="field"><label for="lvlAfter"><span data-ar="مستوى بعد المعالجة" data-en="Level after treatment">مستوى بعد المعالجة</span> <span class="unit">dB</span></label><input id="lvlAfter" type="number" step="any" value="78" inputmode="decimal"></div><div class="field"><label for="barA"><span data-ar="مصدر إلى حاجز" data-en="Source to barrier">مصدر إلى حاجز</span> <span class="unit">m</span></label><input id="barA" type="number" step="any" value="10" inputmode="decimal"></div><div class="field"><label for="barB"><span data-ar="حاجز إلى مستقبِل" data-en="Barrier to receiver">حاجز إلى مستقبِل</span> <span class="unit">m</span></label><input id="barB" type="number" step="any" value="15" inputmode="decimal"></div><div class="field"><label for="hSrc"><span data-ar="ارتفاع المصدر" data-en="Source height">ارتفاع المصدر</span> <span class="unit">m</span></label><input id="hSrc" type="number" step="any" value="1" inputmode="decimal"></div><div class="field"><label for="hBar"><span data-ar="ارتفاع الحاجز" data-en="Barrier height">ارتفاع الحاجز</span> <span class="unit">m</span></label><input id="hBar" type="number" step="any" value="3" inputmode="decimal"></div><div class="field"><label for="hRec"><span data-ar="ارتفاع المستقبِل" data-en="Receiver height">ارتفاع المستقبِل</span> <span class="unit">m</span></label><input id="hRec" type="number" step="any" value="1.5" inputmode="decimal"></div><div class="field"><label for="helmS"><span data-ar="مساحة عنق هيلمهولتز S" data-en="Helmholtz neck area S">مساحة عنق هيلمهولتز S</span> <span class="unit">cm²</span></label><input id="helmS" type="number" step="any" value="20" inputmode="decimal"></div><div class="field"><label for="helmV"><span data-ar="حجم تجويف هيلمهولتز V" data-en="Helmholtz cavity volume V">حجم تجويف هيلمهولتز V</span> <span class="unit" data-ar="لتر" data-en="litre">لتر</span></label><input id="helmV" type="number" step="any" value="10" inputmode="decimal"></div><div class="field"><label for="helmL"><span data-ar="طول العنق L" data-en="Neck length L">طول العنق L</span> <span class="unit">cm</span></label><input id="helmL" type="number" step="any" value="5" inputmode="decimal"></div><div class="field"><label for="qwLen"><span data-ar="طول أنبوب ربع الموجة" data-en="Quarter-wave tube length">طول أنبوب ربع الموجة</span> <span class="unit">m</span></label><input id="qwLen" type="number" step="any" value="0.85" inputmode="decimal"></div><div class="field"><label for="expRatio"><span data-ar="نسبة مساحة غرفة التوسع m" data-en="Expansion chamber area ratio m">نسبة مساحة غرفة التوسع m</span> <span class="unit">—</span></label><input id="expRatio" type="number" step="any" value="4" inputmode="decimal"></div><div class="field"><label for="expLen"><span data-ar="طول غرفة التوسع" data-en="Expansion chamber length">طول غرفة التوسع</span> <span class="unit">m</span></label><input id="expLen" type="number" step="any" value="0.5" inputmode="decimal"></div></div>
+<div class="warn" role="alert" id="ctrlWarn"></div>
+<div class="results"><div class="res"><div class="k" data-ar="فقد نقل الجدار (قانون كتلة تقريبي)" data-en="Wall TL (approx. mass law)">فقد نقل الجدار (قانون كتلة تقريبي)</div><div class="v" id="rTl">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="فقد النقل المركّب جدار+نافذة" data-en="Composite wall+window TL">فقد النقل المركّب جدار+نافذة</div><div class="v" id="rTlComp">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="فقد الإدخال (قبل−بعد)" data-en="Insertion loss (before−after)">فقد الإدخال (قبل−بعد)</div><div class="v" id="rIl">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="فرق مسار الحيود δ" data-en="Diffraction path difference δ">فرق مسار الحيود δ</div><div class="v" id="rDelta">—</div><div class="u">m</div></div><div class="res"><div class="k" data-ar="عدد فرينل N" data-en="Fresnel number N">عدد فرينل N</div><div class="v" id="rFresnel">—</div><div class="u">—</div></div><div class="res"><div class="k" data-ar="فقد إدخال الحاجز (مايكاوا تقريبي)" data-en="Barrier insertion loss (approx. Maekawa)">فقد إدخال الحاجز (مايكاوا تقريبي)</div><div class="v" id="rBarrierIl">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="تردد رنان هيلمهولتز" data-en="Helmholtz resonator frequency">تردد رنان هيلمهولتز</div><div class="v" id="rHelm">—</div><div class="u">Hz</div></div><div class="res"><div class="k" data-ar="تردد أنبوب ربع الموجة" data-en="Quarter-wave tube frequency">تردد أنبوب ربع الموجة</div><div class="v" id="rQw">—</div><div class="u">Hz</div></div><div class="res"><div class="k" data-ar="فقد نقل غرفة التوسع عند f" data-en="Expansion chamber TL at f">فقد نقل غرفة التوسع عند f</div><div class="v" id="rExpTl">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="قمة فقد غرفة التوسع" data-en="Expansion chamber peak TL">قمة فقد غرفة التوسع</div><div class="v" id="rExpPeak">—</div><div class="u">dB</div></div></div>
+<canvas class="chart" id="expPlot" role="img" data-ar-label="رسم فقد غرفة التوسع مقابل التردد" data-en-label="Expansion chamber TL versus frequency plot" aria-label="رسم فقد غرفة التوسع مقابل التردد"></canvas><p class="note" data-ar="تقريبات موسومة: قانون الكتلة TL≈20·log10(f·m)−47 يهمل الرنين والتوافق (coincidence) والتسربات والانتقال الجانبي (flanking)؛ المركّب يرجّح τ بالمساحة فقط؛ مايكاوا لحاجز رقيق طويل بلا انعكاسات أرضية/جانبية؛ δ موقّعة حسب خط الرؤية فالحاجز عند/أسفل خط الرؤية يعطي فقداً ≈0، وقيم فوق ~20–25 dB غير واقعية — تقريب بلا سقف؛ هيلمهولتز بتصحيح طرفي L_eff=L+1.7r تقريبي وبلا خسائر؛ ربع الموجة f=c/(4L) بلا تصحيح طرفي؛ غرفة التوسع موجة مستوية بلا جريان ولا خسائر، وقممها عند sin(kL)=±1 وأصفارها عند kL=nπ." data-en="Labelled approximations: mass law TL≈20·log10(f·m)−47 ignores resonance, coincidence, leaks and flanking; composite TL area-weights τ only; Maekawa assumes a long thin barrier with no ground/side reflections; δ is signed by line of sight so a barrier at/below line of sight gives ≈0 loss, and values above ~20–25 dB are unrealistic — an uncapped approximation; Helmholtz uses approximate end correction L_eff=L+1.7r with no losses; quarter-wave f=c/(4L) has no end correction; expansion chamber is plane-wave with no flow or losses, peaks at sin(kL)=±1 and zeros at kL=nπ.">تقريبات موسومة: قانون الكتلة TL≈20·log10(f·m)−47 يهمل الرنين والتوافق (coincidence) والتسربات والانتقال الجانبي (flanking)؛ المركّب يرجّح τ بالمساحة فقط؛ مايكاوا لحاجز رقيق طويل بلا انعكاسات أرضية/جانبية؛ δ موقّعة حسب خط الرؤية فالحاجز عند/أسفل خط الرؤية يعطي فقداً ≈0، وقيم فوق ~20–25 dB غير واقعية — تقريب بلا سقف؛ هيلمهولتز بتصحيح طرفي L_eff=L+1.7r تقريبي وبلا خسائر؛ ربع الموجة f=c/(4L) بلا تصحيح طرفي؛ غرفة التوسع موجة مستوية بلا جريان ولا خسائر، وقممها عند sin(kL)=±1 وأصفارها عند kL=nπ.</p></section>
+<section class="card" id="hearing"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v4a3 3 0 0 1-3 3h-1"/><path d="M6 10v3a3 3 0 0 0 3 3"/></svg></span><span data-ar="5) السمع والتعرض — Leq وجرعة NIOSH/OSHA" data-en="5) Hearing & exposure — Leq and NIOSH/OSHA dose">5) السمع والتعرض — Leq وجرعة NIOSH/OSHA</span></h2>
+<p class="desc" data-ar="ثلاثة مقاطع تعرض: Leq بمتوسط طاقة، TWA لثماني ساعات بطاقة متساوية (بأسلوب NIOSH)، جرعة NIOSH (تبادل 3 dB، معيار 85 dBA) وOSHA (تبادل 5 dB، معيار 90 dBA) موسومتان، جدول زمن مسموح، وحماية سمع مخفّضة تقريبياً موسومة. عتبة تكامل الجرعة 80 dBA: المقاطع دون 80 تُستبعد من الجرعة (Leq/TWA بطاقة كاملة بلا عتبة)." data-en="Three exposure segments: energy-average Leq, equal-energy (NIOSH-style) 8-hour TWA, labelled NIOSH dose (3 dB exchange, 85 dBA criterion) and OSHA dose (5 dB exchange, 90 dBA criterion), allowable-time table, and labelled derated hearing protection. Dose integration threshold is 80 dBA: segments below 80 are excluded from dose (Leq/TWA remain full-energy, no threshold).">ثلاثة مقاطع تعرض: Leq بمتوسط طاقة، TWA لثماني ساعات بطاقة متساوية (بأسلوب NIOSH)، جرعة NIOSH (تبادل 3 dB، معيار 85 dBA) وOSHA (تبادل 5 dB، معيار 90 dBA) موسومتان، جدول زمن مسموح، وحماية سمع مخفّضة تقريبياً موسومة. عتبة تكامل الجرعة 80 dBA: المقاطع دون 80 تُستبعد من الجرعة (Leq/TWA بطاقة كاملة بلا عتبة).</p>
+<div class="eq" data-ar="Leq=10·log10(Σt_i·10^(L_i/10)/Σt_i) · TWA8 (طاقة متساوية)=10·log10(Σt_i·10^(L_i/10)/8) · Dose%=100·Σ(t_i/T_i) للمقاطع L≥80 dBA فقط، T=8/2^((L−المعيار)/التبادل)" data-en="Leq=10·log10(Σt_i·10^(L_i/10)/Σt_i) · TWA8 (equal-energy)=10·log10(Σt_i·10^(L_i/10)/8) · Dose%=100·Σ(t_i/T_i) for segments L≥80 dBA only, T=8/2^((L−criterion)/exchange)">Leq=10·log10(Σt_i·10^(L_i/10)/Σt_i) · TWA8 (طاقة متساوية)=10·log10(Σt_i·10^(L_i/10)/8) · Dose%=100·Σ(t_i/T_i) للمقاطع L≥80 dBA فقط، T=8/2^((L−المعيار)/التبادل)</div>
+<div class="ctl"><div class="field"><label for="segL1"><span data-ar="مستوى المقطع 1" data-en="Segment 1 level">مستوى المقطع 1</span> <span class="unit">dBA</span></label><input id="segL1" type="number" step="any" value="85" inputmode="decimal"></div><div class="field"><label for="segT1"><span data-ar="مدة المقطع 1" data-en="Segment 1 duration">مدة المقطع 1</span> <span class="unit">h</span></label><input id="segT1" type="number" step="any" value="4" inputmode="decimal"></div><div class="field"><label for="segL2"><span data-ar="مستوى المقطع 2" data-en="Segment 2 level">مستوى المقطع 2</span> <span class="unit">dBA</span></label><input id="segL2" type="number" step="any" value="80" inputmode="decimal"></div><div class="field"><label for="segT2"><span data-ar="مدة المقطع 2" data-en="Segment 2 duration">مدة المقطع 2</span> <span class="unit">h</span></label><input id="segT2" type="number" step="any" value="3" inputmode="decimal"></div><div class="field"><label for="segL3"><span data-ar="مستوى المقطع 3" data-en="Segment 3 level">مستوى المقطع 3</span> <span class="unit">dBA</span></label><input id="segL3" type="number" step="any" value="72" inputmode="decimal"></div><div class="field"><label for="segT3"><span data-ar="مدة المقطع 3" data-en="Segment 3 duration">مدة المقطع 3</span> <span class="unit">h</span></label><input id="segT3" type="number" step="any" value="1" inputmode="decimal"></div><div class="field"><label for="nrr"><span data-ar="تصنيف خفض الضوضاء NRR للواقي" data-en="Hearing protector NRR">تصنيف خفض الضوضاء NRR للواقي</span> <span class="unit">dB</span></label><input id="nrr" type="number" step="any" value="25" inputmode="decimal"></div></div>
+<div class="warn" role="alert" id="hearWarn"></div>
+<div class="results"><div class="res"><div class="k" data-ar="Leq على مدة التعرض الكلية" data-en="Leq over total exposure time">Leq على مدة التعرض الكلية</div><div class="v" id="rLeq">—</div><div class="u">dBA</div></div><div class="res"><div class="k" data-ar="TWA ثماني ساعات (طاقة متساوية، بأسلوب NIOSH)" data-en="8-hour TWA (equal-energy, NIOSH-style)">TWA ثماني ساعات (طاقة متساوية، بأسلوب NIOSH)</div><div class="v" id="rTwa">—</div><div class="u">dBA</div></div><div class="res"><div class="k" data-ar="جرعة NIOSH (3dB/85، عتبة 80 dBA)" data-en="NIOSH dose (3dB/85, 80 dBA threshold)">جرعة NIOSH (3dB/85، عتبة 80 dBA)</div><div class="v" id="rDoseNiosh">—</div><div class="u">%</div></div><div class="res"><div class="k" data-ar="جرعة OSHA (5dB/90، عتبة 80 dBA)" data-en="OSHA dose (5dB/90, 80 dBA threshold)">جرعة OSHA (5dB/90، عتبة 80 dBA)</div><div class="v" id="rDoseOsha">—</div><div class="u">%</div></div><div class="res"><div class="k" data-ar="مدة التعرض الكلية" data-en="Total exposure duration">مدة التعرض الكلية</div><div class="v" id="rTotalT">—</div><div class="u">h</div></div><div class="res"><div class="k" data-ar="تخفيف واقي مخفّض (تقريبي موسوم)" data-en="Derated protector attenuation (labelled approx.)">تخفيف واقي مخفّض (تقريبي موسوم)</div><div class="v" id="rDerate">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="TWA محمي تقريبياً" data-en="Approx. protected TWA">TWA محمي تقريبياً</div><div class="v" id="rProtected">—</div><div class="u">dBA</div></div></div>
+<canvas class="chart" id="dosePlot" role="img" data-ar-label="رسم زمن NIOSH المسموح مقابل المستوى" data-en-label="NIOSH allowable time versus level plot" aria-label="رسم زمن NIOSH المسموح مقابل المستوى"></canvas><div class="tblWrap" tabindex="0"><table id="allowTable" data-ar-label="جدول زمن التعرض المسموح" data-en-label="Allowable exposure time table" aria-label="جدول زمن التعرض المسموح"></table></div><p class="note" data-ar="تعريفات موسومة: NIOSH بمعيار 85 dBA وتبادل 3 dB وOSHA بمعيار 90 dBA وتبادل 5 dB، مع عتبة تكامل 80 dBA للجرعتين (المقاطع دون 80 لا تساهم في الجرعة؛ Leq وTWA8 بطاقة متساوية كاملة بلا عتبة) — جرعة 100% تعني بلوغ الحد المرجعي لكل منهما، وهذا حساب تعليمي لا تقييم امتثال قانوني ولا نصيحة طبية. تخفيف الواقي (NRR−7)/2 طريقة OSHA التقريبية الشائعة (موسومة)؛ الحماية الفعلية تعتمد على الإحكام واللبس الصحيح طوال التعرض." data-en="Labelled definitions: NIOSH uses an 85 dBA criterion with 3 dB exchange and OSHA a 90 dBA criterion with 5 dB exchange, both with an 80 dBA integration threshold (segments below 80 contribute no dose; Leq and equal-energy TWA8 use full energy with no threshold) — 100% dose means reaching each reference limit; this is an educational calculation, not a legal compliance assessment or medical advice. Protector derating (NRR−7)/2 is the common approximate OSHA method (labelled); real protection depends on fit and wearing it for the whole exposure.">تعريفات موسومة: NIOSH بمعيار 85 dBA وتبادل 3 dB وOSHA بمعيار 90 dBA وتبادل 5 dB، مع عتبة تكامل 80 dBA للجرعتين (المقاطع دون 80 لا تساهم في الجرعة؛ Leq وTWA8 بطاقة متساوية كاملة بلا عتبة) — جرعة 100% تعني بلوغ الحد المرجعي لكل منهما، وهذا حساب تعليمي لا تقييم امتثال قانوني ولا نصيحة طبية. تخفيف الواقي (NRR−7)/2 طريقة OSHA التقريبية الشائعة (موسومة)؛ الحماية الفعلية تعتمد على الإحكام واللبس الصحيح طوال التعرض.</p></section>
+<section class="card" id="csv"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M9 19V5M14 19v-7M19 19V8"/></svg></span><span data-ar="6) طيف CSV — تحليل حقيقي" data-en="6) CSV spectrum — real analysis">6) طيف CSV — تحليل حقيقي</span></h2>
+<p class="desc" data-ar="الصق أو ارفع CSV بعمودين: تردد (Hz) ومستوى (dB). تحقق صارم: قيم منتهية ضمن نطاقات، ترددات موجبة بلا تكرار، اقتباس سليم، عمودان بالضبط، حد أقصى 20000 صف. الصفوف غير الصالحة تُرفض برسالة صريحة ولا تُبتلع بصمت أبداً. حد الرفع/اللصق 5 MB؛ بعد اللصق اضغط زر «حلّل الطيف» (الرفع يحلّل تلقائياً)." data-en="Paste or upload a two-column CSV: frequency (Hz) and level (dB). Strict validation: finite values in range, positive frequencies with no duplicates, well-formed quoting, exactly two columns, max 20000 rows. Invalid rows are rejected with an honest message, never silently swallowed. Upload/paste limit is 5 MB; after pasting press the Analyse spectrum button (upload analyses automatically).">الصق أو ارفع CSV بعمودين: تردد (Hz) ومستوى (dB). تحقق صارم: قيم منتهية ضمن نطاقات، ترددات موجبة بلا تكرار، اقتباس سليم، عمودان بالضبط، حد أقصى 20000 صف. الصفوف غير الصالحة تُرفض برسالة صريحة ولا تُبتلع بصمت أبداً. حد الرفع/اللصق 5 MB؛ بعد اللصق اضغط زر «حلّل الطيف» (الرفع يحلّل تلقائياً).</p>
+<div class="eq">L_overall=10·log10(Σ10^(L_i/10)) · L_A=10·log10(Σ10^((L_i+A(f_i))/10)) · centroid=Σf_i·10^(L_i/10)/Σ10^(L_i/10)</div>
+<div class="field"><label for="csvText"><span data-ar="بيانات CSV (freq_hz,level_db)" data-en="CSV data (freq_hz,level_db)">بيانات CSV (freq_hz,level_db)</span></label><textarea id="csvText" spellcheck="false" placeholder="freq_hz,level_db&#10;125,72&#10;250,78"></textarea></div>
+<div class="btnRow"><button type="button" id="csvAnalyze" data-ar="حلّل الطيف" data-en="Analyse spectrum">حلّل الطيف</button><button type="button" id="csvSample" data-ar="عيّنة اصطناعية موسومة" data-en="Labelled synthetic sample">عيّنة اصطناعية موسومة</button><button type="button" id="csvClear" data-ar="مسح" data-en="Clear">مسح</button><input id="csvFile" class="visuallyHidden" type="file" accept=".csv,text/csv,text/plain"><label class="btn" for="csvFile" data-ar="رفع ملف CSV" data-en="Upload CSV file">رفع ملف CSV</label></div>
+<div class="warn" role="alert" id="csvWarn"></div>
+<div class="results"><div class="res"><div class="k" data-ar="عدد النطاقات" data-en="Number of bands">عدد النطاقات</div><div class="v" id="rCsvN">—</div><div class="u">—</div></div><div class="res"><div class="k" data-ar="المستوى الكلي (جمع لوغاريتمي)" data-en="Overall level (log sum)">المستوى الكلي (جمع لوغاريتمي)</div><div class="v" id="rCsvOverall">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="الكلي مرجّح A (تقريبي موسوم)" data-en="A-weighted overall (labelled approx.)">الكلي مرجّح A (تقريبي موسوم)</div><div class="v" id="rCsvA">—</div><div class="u">dBA</div></div><div class="res"><div class="k" data-ar="تردد النطاق الأقصى" data-en="Peak band frequency">تردد النطاق الأقصى</div><div class="v" id="rCsvPeakF">—</div><div class="u">Hz</div></div><div class="res"><div class="k" data-ar="مستوى النطاق الأقصى" data-en="Peak band level">مستوى النطاق الأقصى</div><div class="v" id="rCsvPeakL">—</div><div class="u">dB</div></div><div class="res"><div class="k" data-ar="المركز الطيفي (مرجّح بالطاقة)" data-en="Spectral centroid (energy-weighted)">المركز الطيفي (مرجّح بالطاقة)</div><div class="v" id="rCsvCentroid">—</div><div class="u">Hz</div></div></div>
+<canvas class="chart" id="csvPlot" role="img" data-ar-label="رسم طيف CSV" data-en-label="CSV spectrum plot" aria-label="رسم طيف CSV"></canvas>
+<p class="note" data-ar="بيانات CSV الخام تبقى على جهازك ولا تُرسل لأي خادم، وإجابات صابونة المحلية الحاملة مجاميع حية لا تُرسل في سجل المحادثة إلى الخادم. العيّنة الاصطناعية موسومة صراحة وليست قياساً. الترجيح A بصيغة IEC التقريبية الموسومة في القسم 1. ترددات مقبولة 1–100000 Hz ومستويات −50 إلى 200 dB؛ أي صف خارجها يرفض التحليل كله برسالة تذكر رقم الصف." data-en="Raw CSV data stays on your device and is never sent to any server, and local Sabouna answers carrying live aggregates are not sent in chat history to the server. The synthetic sample is explicitly labelled and is not a measurement. A-weighting uses the labelled IEC approximate formula from section 1. Accepted frequencies are 1–100000 Hz and levels −50 to 200 dB; any row outside rejects the whole analysis with a message naming the row.">بيانات CSV الخام تبقى على جهازك ولا تُرسل لأي خادم، وإجابات صابونة المحلية الحاملة مجاميع حية لا تُرسل في سجل المحادثة إلى الخادم. العيّنة الاصطناعية موسومة صراحة وليست قياساً. الترجيح A بصيغة IEC التقريبية الموسومة في القسم 1. ترددات مقبولة 1–100000 Hz ومستويات −50 إلى 200 dB؛ أي صف خارجها يرفض التحليل كله برسالة تذكر رقم الصف.</p></section>
+<section class="card" id="theory"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h13v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span data-ar="النظرية والمراجع وحدود النموذج" data-en="Theory, references & model limits">النظرية والمراجع وحدود النموذج</span></h2>
+<p class="desc" data-ar="تعليمي فقط: ليس تصميماً صوتياً معتمداً ولا تقييم امتثال ضوضاء ولا نصيحة طبية سمعية، ولا بديلاً عن قياس حقيقي بمعدات معايرة. لا تُدّعى قياسات حقيقية لأي نموذج مبسط — كل تقريب موسوم داخل قسمه." data-en="Educational only: not certified acoustic design, noise-compliance assessment or hearing medical advice, and no substitute for real measurement with calibrated equipment. No real measurements are claimed for any simplified model — every approximation is labelled inside its section.">تعليمي فقط: ليس تصميماً صوتياً معتمداً ولا تقييم امتثال ضوضاء ولا نصيحة طبية سمعية، ولا بديلاً عن قياس حقيقي بمعدات معايرة. لا تُدّعى قياسات حقيقية لأي نموذج مبسط — كل تقريب موسوم داخل قسمه.</p>
+<ul>
+<li data-ar="Beranek, L. &amp; Vér, I. — هندسة التحكم بالضوضاء والاهتزاز: SPL وقدرة الصوت وقانون الكتلة والحواجز والرنانات." data-en="Beranek, L. &amp; Vér, I. — Noise and Vibration Control Engineering: SPL, sound power, mass law, barriers, resonators.">Beranek, L. &amp; Vér, I. — <i>Noise and Vibration Control Engineering</i>: SPL, sound power, mass law, barriers, resonators.</li>
+<li data-ar="Kuttruff, H. — صوتيات الغرف: RT60 سابين/آيرينغ والمجال المنتشر وأنماط الغرفة وتردد شرودر." data-en="Kuttruff, H. — Room Acoustics: Sabine/Eyring RT60, diffuse field, room modes, Schroeder frequency.">Kuttruff, H. — <i>Room Acoustics</i>: Sabine/Eyring RT60, diffuse field, room modes, Schroeder frequency.</li>
+<li data-ar="Everest, F. A. &amp; Pohlmann, K. C. — الدليل الرئيسي للصوتيات: معاملات الامتصاص وNRC ونطاقات الأوكتاف." data-en="Everest, F. A. &amp; Pohlmann, K. C. — Master Handbook of Acoustics: absorption coefficients, NRC, octave bands.">Everest, F. A. &amp; Pohlmann, K. C. — <i>Master Handbook of Acoustics</i>: absorption coefficients, NRC, octave bands.</li>
+<li data-ar="ISO 9613-1 (امتصاص الهواء)، IEC 61672 (الترجيح A)، معايير تعرض NIOSH/OSHA للضوضاء (تعريفات الجرعة المستخدمة، موسومة، بعتبة 80 dBA)." data-en="ISO 9613-1 (air absorption), IEC 61672 (A-weighting), NIOSH/OSHA noise exposure criteria (dose definitions used, labelled, 80 dBA threshold).">ISO 9613-1 (air absorption), IEC 61672 (A-weighting), NIOSH/OSHA noise exposure criteria (dose definitions used, labelled).</li>
+</ul>
+<p class="note" data-ar="ثوابت: ضغط مرجعي 20 µPa، قدرة مرجعية 1 pW، ρ من غاز مثالي عند 101325 Pa. التفاصيل في docs/REFERENCES.md وdocs/MODEL_LIMITS.md بالمستودع." data-en="Constants: reference pressure 20 µPa, reference power 1 pW, ρ from ideal gas at 101325 Pa. Details in docs/REFERENCES.md and docs/MODEL_LIMITS.md in the repository.">ثوابت: ضغط مرجعي 20 µPa، قدرة مرجعية 1 pW، ρ من غاز مثالي عند 101325 Pa. التفاصيل في docs/REFERENCES.md وdocs/MODEL_LIMITS.md بالمستودع.</p></section>
+<footer><p class="big"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<p><span data-ar="تواصل:" data-en="Contact:">تواصل:</span> <a href="https://instagram.com/hd34">Instagram @hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-acoustics-noise" data-ar="المستودع" data-en="Repository">المستودع</a></p></footer>
+</main>
+<button type="button" id="sabBtn" aria-expanded="false" aria-controls="sabPanel" aria-label="صابونة AI"><span class="eyes" aria-hidden="true"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="صابونة AI">
+<div id="sabHead"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button type="button" id="sabClose" aria-label="إغلاق / Close">×</button></div>
+<div id="sabQuick"></div>
+<div id="sabMsgs" aria-live="polite" tabindex="0" role="region" data-ar-label="رسائل صابونة AI" data-en-label="Sabouna AI messages" aria-label="رسائل صابونة AI"></div>
+<form id="sabForm"><input id="sabInput" type="text" autocomplete="off" maxlength="2000" aria-label="اسأل صابونة AI" placeholder="اسأل صابونة…"><button type="submit" id="sabSend" data-ar="إرسال" data-en="Send">إرسال</button></form></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="ar";
+const S={};
+const fmt=(v,d=4)=>{if(v===null||v===undefined||!Number.isFinite(v))return "—";if(v!==0&&(Math.abs(v)>=1e6||Math.abs(v)<1e-4))return v.toExponential(3);return Number(v.toPrecision(d)).toString();};
+const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:NaN;};
+const logEntries=[];
+function renderLog(){const ul=$("eventLog");if(!ul)return;ul.innerHTML="";
+ for(const e of logEntries){const li=document.createElement("li");const time=document.createElement("time");
+  time.textContent=e.t.toLocaleTimeString(lang==="ar"?"ar-IQ-u-nu-latn":"en-GB",{hour12:false});
+  li.appendChild(time);li.appendChild(document.createTextNode(" — "+(lang==="ar"?e.ar:e.en)));ul.appendChild(li);}}
+function logEv(ar,en){logEntries.unshift({ar,en,t:new Date()});while(logEntries.length>30)logEntries.pop();renderLog();}
+const prefersReduced=()=>{try{return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}};
+function setKpi(id,val){const el=$(id);if(!el)return;const s=typeof val==="string"?val:fmt(val);
+ const card=el.closest?el.closest(".kpi"):null;
+ if(el._kpiRaf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(el._kpiRaf);
+ el._kpiRaf=null;
+ const numeric=typeof val==="number"&&Number.isFinite(val);
+ const prev=typeof el._kpiVal==="number"?el._kpiVal:0;
+ el._kpiVal=numeric?val:null;
+ if(el.textContent!==s&&card){card.classList.remove("changed");void card.offsetWidth;card.classList.add("changed");
+  const done=()=>card.classList.remove("changed");
+  if(card.addEventListener)card.addEventListener("animationend",done,{once:true});
+  clearTimeout(card._chgT);card._chgT=setTimeout(done,750);}
+ if(!numeric||prefersReduced()||typeof requestAnimationFrame!=="function"||prev===val){el.textContent=s;return;}
+ const t0=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+ const step=now=>{const k=Math.min(1,((now||Date.now())-t0)/320);
+  if(k>=1){el.textContent=s;el._kpiRaf=null;return;}
+  el.textContent=fmt(prev+(val-prev)*(1-Math.pow(1-k,3)));
+  el._kpiRaf=requestAnimationFrame(step);};
+ el._kpiRaf=requestAnimationFrame(step);}
+function setRes(id,val){const el=$(id);if(!el)return;const t=typeof val==="string"?val:fmt(val);if(el.textContent!==t)el.textContent=t;}
+function clearIds(ids){ids.forEach(id=>{setRes(id,"—");setKpi(id,"—");});}
+function clearPlot(id){const cv=$(id);if(cv)plot(cv,[{pts:[]}],{noData:true});}
+function warnPair(id,pair){const el=$(id);const t=pair?(lang==="ar"?pair[0]:pair[1]):"";if(el.textContent!==t)el.textContent=t;}
+// ---------- canvas plot (axes labels kept inside, RTL-safe) ----------
+function plot(cv,series,opts){
+ opts=opts||{};const dpr=Math.min(window.devicePixelRatio||1,1.5);
+ const W=cv.clientWidth||600,H=cv.clientHeight||230;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ let xmin=opts.xmin,xmax=opts.xmax,ymin=opts.ymin,ymax=opts.ymax;
+ {let ax0=Infinity,ax1=-Infinity,ay0=Infinity,ay1=-Infinity;
+  for(const s of series)for(const p of s.pts){if(!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;ax0=Math.min(ax0,p[0]);ax1=Math.max(ax1,p[0]);ay0=Math.min(ay0,p[1]);ay1=Math.max(ay1,p[1]);}
+  if(xmin===undefined)xmin=Number.isFinite(ax0)?ax0:0;
+  if(xmax===undefined)xmax=Number.isFinite(ax1)?ax1:1;
+  if(ymin===undefined)ymin=Number.isFinite(ay0)?ay0:-1;
+  if(ymax===undefined)ymax=Number.isFinite(ay1)?ay1:1;
+  if(opts.ymaxCap!==undefined)ymax=Math.min(ymax,opts.ymaxCap);
+  if(opts.yminCap!==undefined)ymin=Math.max(ymin,opts.yminCap);
+  if(opts.hline!==undefined&&Number.isFinite(opts.hline)){ymin=Math.min(ymin,opts.hline);ymax=Math.max(ymax,opts.hline);}
+  if(ymax===ymin){ymax+=1;ymin-=1;}
+  if(opts.ymin===undefined||opts.ymax===undefined){const pad=(ymax-ymin)*0.12;if(opts.ymax===undefined)ymax+=pad;if(opts.ymin===undefined)ymin-=pad;}
+  if(opts.nonNeg&&ymin<0)ymin=0;
+  if(xmax===xmin){xmin-=0.5;xmax+=0.5;}}
+ ctx.font="11px system-ui";
+ const yLabels=[],xLabels=[];
+ for(let i=0;i<=4;i++){yLabels.push(fmt(ymin+(ymax-ymin)*i/4,3));xLabels.push(fmt(xmin+(xmax-xmin)*i/4,3));}
+ const yW=Math.max(...yLabels.map(t=>ctx.measureText(t).width));
+ const L=Math.ceil(yW)+(opts.ylabel?26:12);
+ const R=Math.max(12,Math.ceil(ctx.measureText(xLabels[4]).width/2)+4);
+ const T=14,B=opts.xlabel?38:30,pw=Math.max(40,W-L-R),ph=Math.max(40,H-T-B);
+ const X=v=>L+(v-xmin)/(xmax-xmin)*pw, Y=v=>T+(ymax-v)/(ymax-ymin)*ph;
+ ctx.strokeStyle="rgba(125,211,252,.25)";ctx.fillStyle="#a9bedd";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const yv=ymin+(ymax-ymin)*i/4,y=Y(yv);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();ctx.textAlign="right";ctx.fillText(yLabels[i],L-5,y+4);
+  const xv=xmin+(xmax-xmin)*i/4,x=X(xv);ctx.textAlign="center";ctx.fillText(xLabels[i],x,H-(opts.xlabel?22:16));}
+ if(ymin<0&&ymax>0){ctx.strokeStyle="rgba(238,246,255,.45)";ctx.beginPath();ctx.moveTo(L,Y(0));ctx.lineTo(W-R,Y(0));ctx.stroke();}
+ if(opts.hline!==undefined&&Number.isFinite(opts.hline)&&opts.hline>=ymin&&opts.hline<=ymax){const hy=Math.max(T,Math.min(H-B,Y(opts.hline)));ctx.strokeStyle="rgba(251,191,36,.85)";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(L,hy);ctx.lineTo(W-R,hy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#fde68a";ctx.font="bold 11px system-ui";ctx.textAlign="right";ctx.fillText(fmt(opts.hline,3),W-R-3,Math.max(T+11,hy-4));}
+ const colors=["#34d399","#7dd3fc","#c084fc","#fbbf24"];
+ ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
+ series.forEach((s,si)=>{ctx.strokeStyle=s.color||colors[si%4];ctx.lineWidth=2.2;if(s.dash)ctx.setLineDash(s.dash);ctx.beginPath();let started=false;
+  for(const p of s.pts){if(!Number.isFinite(p[0])||!Number.isFinite(p[1])){started=false;continue;}const x=X(p[0]),y=Math.max(T-4,Math.min(H-B+4,Y(p[1])));if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);}
+  ctx.stroke();ctx.setLineDash([]);
+  if(s.pts.length&&s.pts.length<=70){ctx.fillStyle=s.color||colors[si%4];
+   for(const p of s.pts){if(!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;
+    ctx.beginPath();ctx.arc(X(p[0]),Math.max(T,Math.min(H-B,Y(p[1]))),3,0,7);ctx.fill();}}
+  if(s.label&&s.pts.length){ctx.fillStyle=s.color||colors[si%4];ctx.textAlign=lang==="ar"?"right":"left";ctx.font="bold 11px system-ui";
+   let lab=s.label;const maxW=Math.max(30,pw-8);
+   while(lab.length>4&&ctx.measureText(lab).width>maxW)lab=lab.slice(0,-2);
+   if(lab!==s.label)lab=lab.trimEnd()+"…";
+   ctx.fillText(lab,lang==="ar"?W-R-4:L+4,T+12+si*15);}});
+ ctx.restore();
+ if(opts.marker&&Number.isFinite(opts.marker[0])){
+  const outRight=opts.marker[0]>xmax,outLeft=opts.marker[0]<xmin;
+  const outAbove=!Number.isFinite(opts.marker[1])||opts.marker[1]>ymax;
+  const outBelow=Number.isFinite(opts.marker[1])&&opts.marker[1]<ymin;
+  const x=X(Math.min(xmax,Math.max(xmin,opts.marker[0]))),y=Y(Math.min(ymax,Math.max(ymin,Number.isFinite(opts.marker[1])?opts.marker[1]:ymax)));
+  ctx.fillStyle="#fbbf24";ctx.strokeStyle="#0a1226";ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fde68a";ctx.font="bold 11px system-ui";ctx.textAlign="center";
+  const label=(opts.markerLabel||"")+(outRight?" →":outLeft?" ←":"")+(outAbove?" ↑":outBelow?" ↓":"");
+  const tw=ctx.measureText(label).width;
+  const lx=Math.min(W-tw/2-2,Math.max(tw/2+2,x));
+  const ly=outAbove?Math.min(H-B-4,y+24):Math.max(12,y-12);
+  ctx.fillText(label,lx,ly);}
+ {let hasData=false;for(const s2 of series)for(const p of s2.pts)if(Number.isFinite(p[0])&&Number.isFinite(p[1]))hasData=true;
+  if(opts.noData||!hasData){ctx.fillStyle="#a9bedd";ctx.textAlign="center";ctx.font="bold 13px system-ui";
+   ctx.fillText(lang==="ar"?"لا بيانات":"no data",L+pw/2,T+ph/2);}}
+ if(opts.xlabel){ctx.fillStyle="#a9bedd";ctx.textAlign="center";ctx.font="11px system-ui";
+  let xl=opts.xlabel;while(xl.length>4&&ctx.measureText(xl).width>Math.max(30,pw))xl=xl.slice(0,-2);
+  if(xl!==opts.xlabel)xl=xl.trimEnd()+"…";
+  ctx.fillText(xl,L+pw/2,H-4);}
+ if(opts.ylabel){ctx.save();ctx.translate(12,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#a9bedd";ctx.fillText(opts.ylabel,0,0);ctx.restore();}
+}
+// ---------- acoustics helpers ----------
+const BANDS=[125,250,500,1000,2000,4000];
+const MATERIALS={
+ concrete:[0.01,0.01,0.02,0.02,0.02,0.02], gypsum:[0.29,0.10,0.05,0.04,0.07,0.09],
+ glass:[0.35,0.25,0.18,0.12,0.07,0.04], brick:[0.03,0.03,0.03,0.04,0.05,0.07],
+ carpet:[0.08,0.24,0.57,0.69,0.71,0.73], wood:[0.28,0.22,0.17,0.09,0.10,0.11],
+ curtain:[0.14,0.35,0.55,0.72,0.70,0.65], tile:[0.45,0.70,0.85,0.90,0.90,0.85],
+ panel:[0.35,0.75,0.95,1.00,0.95,0.90]};
+function aWeight(f){ // IEC approximate formula (labelled), ~0 dB at 1000 Hz
+ const f2=f*f;
+ const ra=(12194*12194*f2*f2)/((f2+20.6*20.6)*Math.sqrt((f2+107.7*107.7)*(f2+737.9*737.9))*(f2+12194*12194));
+ return 20*Math.log10(ra)+2.00;}
+const logSum=levels=>10*Math.log10(levels.reduce((s,L)=>s+Math.pow(10,L/10),0));
+const fin=v=>Number.isFinite(v);
+function fail(ids,plotId,warnId,pair,clearS){clearIds(ids);if(plotId)clearPlot(plotId);if(clearS)clearS();warnPair(warnId,pair);}
+
+// ---------- 1) basics ----------
+function basicsCalc(){
+ const T=num("temp"),f=num("freq"),p=num("press"),r1=num("r1"),r2=num("r2"),aa=num("alphaAir");
+ const s1=num("src1"),s2=num("src2"),s3=num("src3");
+ const ids=["rC","rLambda","rPeriod","rSpl1","rSpl2","rIntensity","rLw","rPower","rLsum","rAweight","rSplA","rRho","kC","kSpl2","kLw","kLsum"];
+ const ok=[T,f,p,r1,r2,aa,s1,s2,s3].every(fin)&&T>-273.15&&T<=200&&f>=0.1&&f<=1e6&&p>=1e-9&&p<=1e5&&r1>=0.01&&r1<=1e5&&r2>=0.01&&r2<=1e5&&aa>=0&&aa<=1&&[s1,s2,s3].every(v=>v>=-50&&v<=250);
+ S.basicsOk=ok;
+ if(!ok){fail(ids,"distPlot","basicsWarn",
+  ["تحذير: مدخلات غير صالحة — يلزم T في (−273.15,200] °C وf في [0.1,10⁶] Hz وp في [10⁻⁹,10⁵] Pa ومسافتان في [0.01,10⁵] m وامتصاص جوي في [0,1] dB/m ومستويات مصادر في [−50,250] dB. مُسحت النتائج القديمة.",
+   "Warning: invalid inputs — need T in (−273.15,200] °C, f in [0.1,10⁶] Hz, p in [1e-9,1e5] Pa, both distances in [0.01,1e5] m, air absorption in [0,1] dB/m, source levels in [−50,250] dB. Stale results cleared."],
+  ()=>Object.assign(S,{c:null,spl1:null,spl2:null,lw:null,lsum:null}));return;}
+ const c=331.3*Math.sqrt(1+T/273.15), rho=101325/(287.05*(T+273.15));
+ const spl1=20*Math.log10(p/20e-6);
+ const spl2=spl1-20*Math.log10(r2/r1)-aa*(r2-r1);
+ const inten=p*p/(rho*c), lw=spl1+20*Math.log10(r1)+10*Math.log10(4*Math.PI)+10*Math.log10(400/(rho*c));
+ const power=Math.pow(10,(lw-120)/10), lsum=logSum([s1,s2,s3]);
+ const aw=aWeight(f), lambda=c/f, period=1000/f;
+ if(![c,rho,spl1,spl2,inten,lw,power,lsum,aw,lambda,period].every(fin)){S.basicsOk=false;
+  fail(ids,"distPlot","basicsWarn",["تحذير: فيض عددي في النتائج المشتقة — خفّض المدخلات. مُسحت النتائج القديمة.","Warning: numerical overflow in derived results — reduce inputs. Stale results cleared."],
+  ()=>Object.assign(S,{c:null,spl1:null,spl2:null,lw:null,lsum:null}));return;}
+ setRes("rC",c);setRes("rLambda",lambda);setRes("rPeriod",period);setRes("rSpl1",spl1);setRes("rSpl2",spl2);
+ setRes("rIntensity",inten);setRes("rLw",lw);setRes("rPower",power);setRes("rLsum",lsum);
+ setRes("rAweight",aw);setRes("rSplA",spl1+aw);setRes("rRho",rho);
+ setKpi("kC",c);setKpi("kSpl2",spl2);setKpi("kLw",lw);setKpi("kLsum",lsum);
+ const warns=[];
+ if(spl1>140)warns.push(["تنبيه: SPL فوق 140 dB شديد الخطورة على السمع — قيمة استكشافية فقط.","Note: SPL above 140 dB is extremely hazardous to hearing — exploratory value only."]);
+ if(f<20||f>20000)warns.push(["تنبيه: التردد خارج نطاق السمع البشري التقريبي 20 Hz–20 kHz؛ الترجيح A مصمم لنطاق السمع.","Note: frequency is outside the approximate human hearing range 20 Hz–20 kHz; A-weighting is designed for the audible range."]);
+ warnPair("basicsWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ const xMax=Math.max(10,r2*1.6),pts=[],ptsNoAir=[];
+ for(let i=0;i<=100;i++){const r=0.2+(xMax-0.2)*i/100;
+  pts.push([r,spl1-20*Math.log10(r/r1)-aa*(r-r1)]);
+  ptsNoAir.push([r,spl1-20*Math.log10(r/r1)]);}
+ plot($("distPlot"),[{pts,label:lang==="ar"?"SPL مع امتصاص جوي تقريبي":"SPL with approx. air absorption"},
+  {pts:ptsNoAir,label:lang==="ar"?"تربيع عكسي فقط":"inverse-square only",color:"#c084fc",dash:[5,4]}],
+  {xmin:0,xmax:xMax,marker:[r2,spl2],markerLabel:fmt(r2,3)+" m",xlabel:"m",ylabel:"dB"});
+ Object.assign(S,{c,spl1,spl2,lw,lsum,aw});
+}
+
+// ---------- 2) room ----------
+function roomCalc(){
+ const lx=num("lx"),ly=num("ly"),lz=num("lz"),am=num("alphaMean"),Q=num("directQ"),c=S.c;
+ const ids=["rVol","rSurf","rAbsorb","rRtSab","rRtEyr","rMfp","rDc","rSch","rMode1","rModesBelow","kRtSab","kRtEyr","kSch","kDc"];
+ const ok=[lx,ly,lz,am,Q].every(fin)&&lx>=0.01&&ly>=0.01&&lz>=0.01&&lx<=200&&ly<=200&&lz<=200&&am>0&&am<1&&Q>0&&Q<=100;
+ S.roomOk=ok&&fin(c);
+ const tbl=$("modeTable");
+ if(!ok||!fin(c)){fail(ids,"modePlot","roomWarn",
+  [fin(c)?"تحذير: مدخلات غير صالحة — يلزم أبعاد في [0.01,200] m وᾱ في (0,1) وQ في (0,100]. مُسحت النتائج القديمة.":"تحذير: سرعة الصوت من القسم 1 غير متاحة (مدخلاته غير صالحة) — أصلح القسم 1 أولاً. مُسحت النتائج القديمة.",
+   fin(c)?"Warning: invalid inputs — need dimensions in [0.01,200] m, ᾱ in (0,1), Q in (0,100]. Stale results cleared.":"Warning: speed of sound from section 1 is unavailable (its inputs are invalid) — fix section 1 first. Stale results cleared."],
+  ()=>Object.assign(S,{vol:null,surf:null,rtSab:null,rtEyr:null,sch:null,dc:null,modes:null}));
+  if(tbl)tbl.innerHTML="";return;}
+ const V=lx*ly*lz, Sf=2*(lx*ly+lx*lz+ly*lz), A=am*Sf;
+ const rtSab=0.161*V/A, rtEyr=-0.161*V/(Sf*Math.log1p(-am));
+ const mfp=4*V/Sf, dc=Math.sqrt(Q*A/(16*Math.PI)), sch=2000*Math.sqrt(rtSab/V);
+ const modes=[];
+ for(let nx=0;nx<=3;nx++)for(let ny=0;ny<=3;ny++)for(let nz=0;nz<=3;nz++){
+  if(nx===0&&ny===0&&nz===0)continue;
+  const f=(c/2)*Math.sqrt((nx/lx)**2+(ny/ly)**2+(nz/lz)**2);
+  const zeros=(nx===0)+(ny===0)+(nz===0);
+  modes.push({nx,ny,nz,f,type:zeros===2?"axial":zeros===1?"tangential":"oblique"});}
+ modes.sort((a,b)=>a.f-b.f);
+ const below=modes.filter(m=>m.f<sch).length;
+ if(![V,Sf,A,rtSab,rtEyr,mfp,dc,sch].every(fin)||!modes.every(m=>fin(m.f))){S.roomOk=false;
+  fail(ids,"modePlot","roomWarn",["تحذير: فيض عددي في النتائج المشتقة — خفّض المدخلات. مُسحت النتائج القديمة.","Warning: numerical overflow in derived results — reduce inputs. Stale results cleared."],
+  ()=>Object.assign(S,{vol:null,surf:null,rtSab:null,rtEyr:null,sch:null,dc:null,modes:null}));
+  if(tbl)tbl.innerHTML="";return;}
+ setRes("rVol",V);setRes("rSurf",Sf);setRes("rAbsorb",A);setRes("rRtSab",rtSab);setRes("rRtEyr",rtEyr);
+ setRes("rMfp",mfp);setRes("rDc",dc);setRes("rSch",sch);
+ setRes("rMode1",modes[0].f);setRes("rModesBelow",below);
+ setKpi("kRtSab",rtSab);setKpi("kRtEyr",rtEyr);setKpi("kSch",sch);setKpi("kDc",dc);
+ const warns=[];
+ if(am>0.5)warns.push(["تنبيه: ᾱ>0.5 — نموذج سابين (مجال منتشر) يفقد دقته؛ آيرينغ أنسب هنا.","Note: ᾱ>0.5 — the Sabine diffuse-field model loses accuracy; Eyring is more suitable here."]);
+ if(rtSab>3)warns.push(["تنبيه: RT60 فوق 3 s صدى شديد لمعظم غرف الكلام/الموسيقى الصغيرة.","Note: RT60 above 3 s is very reverberant for most small speech/music rooms."]);
+ warnPair("roomWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ const typeName=t=>lang==="ar"?({axial:"محوري",tangential:"مماسي",oblique:"مائل"}[t]):t;
+ if(tbl){tbl.innerHTML="<tr><th>#</th><th>nx,ny,nz</th><th>"+(lang==="ar"?"النوع":"Type")+"</th><th>f (Hz)</th></tr>"+
+  modes.slice(0,12).map((m,i)=>`<tr><td>${i+1}</td><td>${m.nx},${m.ny},${m.nz}</td><td>${typeName(m.type)}</td><td>${fmt(m.f)}</td></tr>`).join("");}
+ plot($("modePlot"),[{pts:modes.map((m,i)=>[i+1,m.f]),label:lang==="ar"?"ترددات الأنماط مرتبة":"sorted mode frequencies"}],
+  {xmin:1,xmax:modes.length,hline:sch,nonNeg:true,xlabel:lang==="ar"?"رقم النمط (مرتب)":"mode index (sorted)",ylabel:"Hz"});
+ Object.assign(S,{vol:V,surf:Sf,rtSab,rtEyr,sch,dc,modes:modes.slice(0,12),lx,ly,lz});
+}
+
+// ---------- 3) materials ----------
+const nrcOf=mat=>Math.round((MATERIALS[mat][1]+MATERIALS[mat][2]+MATERIALS[mat][3]+MATERIALS[mat][4])/4/0.05)*0.05;
+function matCalc(){
+ const mf=$("matFloor").value,mc=$("matCeil").value,mw=$("matWall").value,mp=$("matPanel").value;
+ const panelArea=num("panelArea"),rtT=num("rtTarget");
+ const ids=["rNrcCeil","rNrcPanel","rA500","rRt500","rAreq","rPanelReq","kNrc"];
+ const roomOk=fin(S.vol)&&fin(S.lx);
+ const ok=roomOk&&fin(panelArea)&&fin(rtT)&&panelArea>=0&&panelArea<=1e5&&rtT>0&&rtT<=30&&
+  [mf,mc,mw,mp].every(m=>MATERIALS[m]);
+ S.matOk=ok;
+ const tbl=$("bandTable");
+ if(!ok){fail(ids,"bandPlot","matWarn",
+  [roomOk?"تحذير: مدخلات غير صالحة — يلزم مساحة ألواح في [0,100000] m² وهدف RT60 في (0,30] s. مُسحت النتائج القديمة.":"تحذير: أبعاد غرفة القسم 2 غير متاحة — أصلح القسم 2 أولاً. مُسحت النتائج القديمة.",
+   roomOk?"Warning: invalid inputs — need panel area in [0,100000] m² and RT60 target in (0,30] s. Stale results cleared.":"Warning: section 2 room dimensions are unavailable — fix section 2 first. Stale results cleared."],
+  ()=>Object.assign(S,{nrcCeil:null,nrcPanel:null,a500:null,rt500:null,aReq:null,panelReq:null,bandA:null,bandRt:null}));
+  if(tbl)tbl.innerHTML="";return;}
+ const aFloor=S.lx*S.ly,aCeil=S.lx*S.ly,aWall=2*(S.lx*S.lz+S.ly*S.lz);
+ const A=[],RT=[];
+ for(let i=0;i<6;i++){const a=aFloor*MATERIALS[mf][i]+aCeil*MATERIALS[mc][i]+aWall*MATERIALS[mw][i]+panelArea*MATERIALS[mp][i];
+  A.push(a);RT.push(a>0?0.161*S.vol/a:NaN);}
+ const aReq=Math.max(0,0.161*S.vol/rtT-A[2]);
+ const panelReq=MATERIALS[mp][2]>0?aReq/MATERIALS[mp][2]:NaN;
+ if(![...A,...RT,aReq,panelReq].every(fin)){S.matOk=false;
+  fail(ids,"bandPlot","matWarn",["تحذير: فيض عددي أو امتصاص صفري في نطاق ما — راجع المواد والمساحات. مُسحت النتائج القديمة.","Warning: numerical overflow or zero absorption in some band — check materials and areas. Stale results cleared."],
+  ()=>Object.assign(S,{nrcCeil:null,nrcPanel:null,a500:null,rt500:null,aReq:null,panelReq:null,bandA:null,bandRt:null}));
+  if(tbl)tbl.innerHTML="";return;}
+ setRes("rNrcCeil",nrcOf(mc));setRes("rNrcPanel",nrcOf(mp));setRes("rA500",A[2]);setRes("rRt500",RT[2]);
+ setRes("rAreq",aReq);setRes("rPanelReq",panelReq);setKpi("kNrc",nrcOf(mc));
+ {const mw2=[];const totSurf=aFloor+aCeil+aWall;
+  if(aReq===0)mw2.push(["الهدف محقق أصلاً عند 500 Hz بالمواد الحالية — لا امتصاص إضافي مطلوب.","Target already met at 500 Hz with current materials — no added absorption required."]);
+  if(panelReq>totSurf)mw2.push(["تنبيه: مساحة اللوح المطلوبة ("+fmt(panelReq)+" m²) أكبر من مساحة أسطح الغرفة الكلية ("+fmt(totSurf)+" m²) — هدف RT60 غير عملي بهذه المواد/الأبعاد.","Warning: required panel area ("+fmt(panelReq)+" m²) exceeds total room surface area ("+fmt(totSurf)+" m²) — RT60 target is impractical with these materials/dimensions."]);
+  if(panelArea>totSurf)mw2.push(["تنبيه: مساحة الألواح المركّبة ("+fmt(panelArea)+" m²) أكبر من مساحة أسطح الغرفة الكلية ("+fmt(totSurf)+" m²) — غير قابلة للتركيب فعلياً.","Warning: installed panel area ("+fmt(panelArea)+" m²) exceeds total room surface area ("+fmt(totSurf)+" m²) — not physically installable."]);
+  warnPair("matWarn",mw2.length?[mw2.map(w=>w[0]).join(" "),mw2.map(w=>w[1]).join(" ")]:null);}
+ if(tbl){tbl.innerHTML="<tr><th>"+(lang==="ar"?"النطاق (Hz)":"Band (Hz)")+"</th><th>α "+(lang==="ar"?"أرضية":"floor")+"</th><th>α "+(lang==="ar"?"سقف":"ceiling")+"</th><th>α "+(lang==="ar"?"جدران":"walls")+"</th><th>α "+(lang==="ar"?"لوح":"panel")+"</th><th>A "+(lang==="ar"?"اللوح":"panel")+" (m²)</th><th>A (m²)</th><th>RT60 (s)</th></tr>"+
+  BANDS.map((b,i)=>`<tr><td>${b}</td><td>${MATERIALS[mf][i]}</td><td>${MATERIALS[mc][i]}</td><td>${MATERIALS[mw][i]}</td><td>${MATERIALS[mp][i]}</td><td>${fmt(panelArea*MATERIALS[mp][i])}</td><td>${fmt(A[i])}</td><td>${fmt(RT[i])}</td></tr>`).join("");}
+ plot($("bandPlot"),[{pts:BANDS.map((b,i)=>[Math.log2(b/125),RT[i]]),label:lang==="ar"?"RT60 لكل نطاق":"RT60 per band"}],
+  {xmin:0,xmax:5,hline:rtT,nonNeg:true,xlabel:lang==="ar"?"أوكتافات فوق 125 Hz":"octaves above 125 Hz",ylabel:"RT60 (s)"});
+ Object.assign(S,{nrcCeil:nrcOf(mc),nrcPanel:nrcOf(mp),a500:A[2],rt500:RT[2],aReq,panelReq,bandA:A,bandRt:RT});
+}
+
+// ---------- 4) noise control ----------
+function ctrlCalc(){
+ const f=num("tlFreq"),m=num("surfMass"),wa=num("wallArea"),wia=num("winArea"),wtl=num("winTl");
+ const lb=num("lvlBefore"),la=num("lvlAfter");
+ const ba=num("barA"),bb=num("barB"),hs=num("hSrc"),hb=num("hBar"),hr=num("hRec");
+ const hS=num("helmS"),hV=num("helmV"),hL=num("helmL"),qw=num("qwLen"),er=num("expRatio"),el=num("expLen");
+ const c=S.c;
+ const ids=["rTl","rTlComp","rIl","rDelta","rFresnel","rBarrierIl","rHelm","rQw","rExpTl","rExpPeak","kTl","kTlComp","kBarrier"];
+ const ok=[f,m,wa,wia,wtl,lb,la,ba,bb,hs,hb,hr,hS,hV,hL,qw,er,el].every(fin)&&fin(c)&&
+  f>0&&f<=1e5&&m>0&&m<=1e5&&wa>=0&&wia>=0&&wa+wia>0&&wtl>=-20&&wtl<=120&&
+  lb>=-50&&lb<=250&&la>=-50&&la<=250&&ba>0&&bb>0&&hs>=0&&hb>=0&&hr>=0&&
+  hS>0&&hV>0&&hL>=0&&qw>0&&er>0&&el>0;
+ S.ctrlOk=ok;
+ if(!ok){fail(ids,"expPlot","ctrlWarn",
+  [fin(c)?"تحذير: مدخلات غير صالحة — يلزم f في (0,10⁵] Hz وكتلة سطحية >0 ومساحتا جدار/نافذة ≥0 بمجموع >0 ومسافتا حاجز >0 وارتفاعات ≥0 وS,V هيلمهولتز >0 وL≥0 وطولا أنبوب/غرفة >0 ونسبة توسع >0. مُسحت النتائج القديمة.":"تحذير: سرعة الصوت من القسم 1 غير متاحة — أصلح القسم 1 أولاً. مُسحت النتائج القديمة.",
+   fin(c)?"Warning: invalid inputs — need f in (0,10⁵] Hz, surface mass >0, wall/window areas ≥0 with positive sum, barrier distances >0, heights ≥0, Helmholtz S,V >0, L≥0, tube/chamber lengths >0, expansion ratio >0. Stale results cleared.":"Warning: speed of sound from section 1 is unavailable — fix section 1 first. Stale results cleared."],
+  ()=>Object.assign(S,{tl:null,tlComp:null,il:null,delta:null,fresnel:null,barrierIl:null,helm:null,qwF:null,expTl:null,expPeak:null}));return;}
+ const tl=20*Math.log10(f*m)-47;
+ const tauAvg=(wa*Math.pow(10,-tl/10)+wia*Math.pow(10,-wtl/10))/(wa+wia);
+ const tlComp=-10*Math.log10(tauAvg);
+ const il=lb-la;
+ const losH=hs+(hr-hs)*ba/(ba+bb);
+ const deltaMag=Math.hypot(ba,hb-hs)+Math.hypot(bb,hb-hr)-Math.hypot(ba+bb,hr-hs);
+ const delta=hb>losH?deltaMag:-deltaMag;
+ const lambda=c/f, fres=2*delta/lambda;
+ const barrierIl=hb>losH?10*Math.log10(3+20*Math.max(0,fres)):0;
+ const neckR=Math.sqrt(hS*1e-4/Math.PI), lEff=hL/100+1.7*neckR;
+ const helm=(c/(2*Math.PI))*Math.sqrt((hS*1e-4)/((hV/1000)*lEff));
+ const qwF=c/(4*qw);
+ const expTlAt=ff=>10*Math.log10(1+0.25*Math.pow(er-1/er,2)*Math.pow(Math.sin(2*Math.PI*ff*el/c),2));
+ const expTl=expTlAt(f), expPeak=10*Math.log10(1+0.25*Math.pow(er-1/er,2));
+ if(![tl,tlComp,il,delta,fres,barrierIl,helm,qwF,expTl,expPeak].every(fin)){S.ctrlOk=false;
+  fail(ids,"expPlot","ctrlWarn",["تحذير: فيض عددي في النتائج المشتقة — خفّض المدخلات. مُسحت النتائج القديمة.","Warning: numerical overflow in derived results — reduce inputs. Stale results cleared."],
+  ()=>Object.assign(S,{tl:null,tlComp:null,il:null,delta:null,fresnel:null,barrierIl:null,helm:null,qwF:null,expTl:null,expPeak:null}));return;}
+ setRes("rTl",tl);setRes("rTlComp",tlComp);setRes("rIl",il);setRes("rDelta",delta);
+ setRes("rFresnel",fres);setRes("rBarrierIl",barrierIl);setRes("rHelm",helm);setRes("rQw",qwF);
+ setRes("rExpTl",expTl);setRes("rExpPeak",expPeak);
+ setKpi("kTl",tl);setKpi("kTlComp",tlComp);setKpi("kBarrier",barrierIl);
+ const warns=[];
+ if(hb<=losH)warns.push(["تنبيه: الحاجز عند/أسفل خط الرؤية بين المصدر والمستقبِل (ارتفاع خط الرؤية عند الحاجز "+fmt(losH)+" m) ففقد الحيود ≈0 في تقريب مايكاوا الموقّع.","Warning: barrier is at/below the source–receiver line of sight (line-of-sight height at barrier "+fmt(losH)+" m), so diffraction loss ≈0 in the signed Maekawa approximation."]);
+ if(barrierIl>20)warns.push(["تنبيه: فقد حاجز فوق ~20–25 dB غير واقعي لحاجز واحد — صيغة مايكاوا تقريب بلا سقف (uncapped approximation).","Warning: barrier loss above ~20–25 dB is unrealistic for a single barrier — Maekawa is an uncapped approximation."]);
+ if(wtl<0)warns.push(["تنبيه: فقد نقل النافذة سالب — خارج النطاق الفيزيائي المعتاد (مثل TL السالب بقانون الكتلة)؛ راجع القيمة.","Warning: window TL is negative — outside the usual physical range (like negative mass-law TL); check the value."]);
+ if(tl<0)warns.push(["تنبيه: قانون الكتلة يعطي TL سالباً عند هذا f·m المنخفض — خارج نطاق صلاحية التقريب.","Note: mass law gives negative TL at this low f·m — outside the approximation's valid range."]);
+ if(il<0)warns.push(["تنبيه: المستوى بعد المعالجة أعلى من قبلها — فقد الإدخال سالب.","Note: after-treatment level exceeds before — insertion loss is negative."]);
+ warnPair("ctrlWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ const pts=[];for(let i=0;i<=160;i++){const ff=20*Math.pow(100,i/160);pts.push([Math.log10(ff),expTlAt(ff)]);}
+ plot($("expPlot"),[{pts,label:lang==="ar"?"فقد غرفة التوسع (x: log10 Hz)":"expansion chamber TL (x: log10 Hz)"}],
+  {xmin:Math.log10(20),xmax:Math.log10(2000),nonNeg:true,marker:[Math.log10(f),expTl],markerLabel:fmt(f,3)+" Hz",xlabel:"log10(Hz)",ylabel:"TL (dB)"});
+ Object.assign(S,{tl,tlComp,il,delta,fresnel:fres,barrierIl,barrierLosH:losH,helm,qwF,expTl,expPeak});
+}
+
+// ---------- 5) hearing ----------
+function hearCalc(){
+ const segs=[1,2,3].map(i=>[num("segL"+i),num("segT"+i)]);
+ const nrr=num("nrr");
+ const ids=["rLeq","rTwa","rDoseNiosh","rDoseOsha","rTotalT","rDerate","rProtected","kLeq","kDose"];
+ const ok=segs.every(([L,t])=>fin(L)&&fin(t)&&L>=-50&&L<=200&&t>=0&&t<=24)&&
+  segs.some(([,t])=>t>0)&&fin(nrr)&&nrr>=0&&nrr<=60;
+ S.hearOk=ok;
+ const tbl=$("allowTable");
+ if(!ok){fail(ids,"dosePlot","hearWarn",
+  ["تحذير: مدخلات غير صالحة — يلزم مستويات في [−50,200] dBA ومدد في [0,24] h بمقطع واحد موجب على الأقل وNRR في [0,60] dB. مُسحت النتائج القديمة.",
+   "Warning: invalid inputs — need levels in [−50,200] dBA, durations in [0,24] h with at least one positive segment, NRR in [0,60] dB. Stale results cleared."],
+  ()=>Object.assign(S,{leq:null,twa:null,doseNiosh:null,doseOsha:null}));
+  if(tbl)tbl.innerHTML="";return;}
+ const totT=segs.reduce((s,[,t])=>s+t,0);
+ const energy=segs.reduce((s,[L,t])=>s+t*Math.pow(10,L/10),0);
+ const leq=10*Math.log10(energy/totT), twa=10*Math.log10(energy/8);
+ const dose=(crit,exch)=>100*segs.reduce((s,[L,t])=>s+(L>=80?t/(8/Math.pow(2,(L-crit)/exch)):0),0); // 80 dBA integration threshold
+ const dN=dose(85,3), dO=dose(90,5);
+ const derate=Math.max(0,(nrr-7)/2), prot=twa-derate;
+ if(![totT,leq,twa,dN,dO,derate,prot].every(fin)){S.hearOk=false;
+  fail(ids,"dosePlot","hearWarn",["تحذير: فيض عددي في النتائج المشتقة — خفّض المستويات/المدد. مُسحت النتائج القديمة.","Warning: numerical overflow in derived results — reduce levels/durations. Stale results cleared."],
+  ()=>Object.assign(S,{leq:null,twa:null,doseNiosh:null,doseOsha:null}));
+  if(tbl)tbl.innerHTML="";return;}
+ setRes("rLeq",leq);setRes("rTwa",twa);setRes("rDoseNiosh",dN);setRes("rDoseOsha",dO);
+ setRes("rTotalT",totT);setRes("rDerate",derate);setRes("rProtected",prot);
+ setKpi("kLeq",leq);setKpi("kDose",dN);
+ const warns=[];
+ if(totT>24)warns.push(["تنبيه: مدة التعرض الكلية فوق 24 ساعة — راجع مدد المقاطع.","Warning: total segment duration exceeds 24 hours — check segment durations."]);
+ if(segs.some(([L,t])=>t>0&&L<80))warns.push(["تنبيه: مقاطع دون عتبة 80 dBA مستبعدة من جرعتي NIOSH/OSHA (Leq/TWA بطاقة كاملة).","Note: segments below the 80 dBA threshold are excluded from NIOSH/OSHA dose (Leq/TWA use full energy)."]);
+ if(dN>=100)warns.push(["تنبيه: جرعة NIOSH عند/فوق 100% — بلغت حدها المرجعي (85 dBA/8h بتبادل 3 dB). حساب تعليمي لا تقييم امتثال.","Note: NIOSH dose at/above 100% — its reference limit (85 dBA/8h, 3 dB exchange) is reached. Educational calculation, not a compliance assessment."]);
+ if(dO>=100)warns.push(["تنبيه: جرعة OSHA عند/فوق 100% — بلغت حدها المرجعي (90 dBA/8h بتبادل 5 dB).","Note: OSHA dose at/above 100% — its reference limit (90 dBA/8h, 5 dB exchange) is reached."]);
+ warnPair("hearWarn",warns.length?[warns.map(w=>w[0]).join(" "),warns.map(w=>w[1]).join(" ")]:null);
+ if(tbl){const rows=[80,85,88,90,91,94,95,97,100,103,105,110];
+  tbl.innerHTML="<tr><th>dBA</th><th>"+(lang==="ar"?"زمن NIOSH المسموح (h)":"NIOSH allowable (h)")+"</th><th>"+(lang==="ar"?"زمن OSHA المسموح (h)":"OSHA allowable (h)")+"</th></tr>"+
+  rows.map(L=>`<tr><td>${L}${L===80?(lang==="ar"?" (عتبة التكامل)":" (integration threshold)"):""}</td><td>${fmt(8/Math.pow(2,(L-85)/3))}</td><td>${fmt(8/Math.pow(2,(L-90)/5))}</td></tr>`).join("")+
+  `<tr><td>&lt;80</td><td colspan="2">${lang==="ar"?"دون عتبة 80 dBA — لا مساهمة في الجرعة":"below 80 dBA threshold — no dose contribution"}</td></tr>`;}
+ const ptsN=[],ptsO=[];
+ for(let L=85;L<=110;L+=1){ptsN.push([L,8/Math.pow(2,(L-85)/3)]);ptsO.push([L,8/Math.pow(2,(L-90)/5)]);}
+ plot($("dosePlot"),[{pts:ptsN,label:"NIOSH"},{pts:ptsO,label:"OSHA",color:"#c084fc"}],
+  {xmin:85,xmax:110,nonNeg:true,xlabel:"dBA",ylabel:lang==="ar"?"ساعات مسموحة":"allowable hours"});
+ Object.assign(S,{leq,twa,doseNiosh:dN,doseOsha:dO,totalT:totT,derate,protectedTwa:prot});
+}
+
+// ---------- 6) CSV spectrum ----------
+let csvData=null,csvSynthetic=false,lastCsvWarn=null;
+function setCsvWarn(pair){lastCsvWarn=pair;const el=$("csvWarn");const t=pair?(lang==="ar"?pair[0]:pair[1]):"";if(el.textContent!==t)el.textContent=t;}
+const DEC_RE=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+function parseCsvStrict(text){
+ if(text.length>5*1024*1024)return{error:["البيانات أكبر من حد 5 MB — رُفض التحليل كله","Data larger than the 5 MB limit — whole analysis rejected"]};
+ const rows=[];let i=0,field="",row=[],inQ=false,line=1,rowLine=1,nonEmptyRows=0,rowOverflow=false;
+ const pushField=()=>{row.push(field);field="";};
+ const pushRow=()=>{pushField();
+  if(row.length===1&&row[0].trim()===""){row=[];return;} // blank rows never stored
+  {nonEmptyRows++;
+   if(nonEmptyRows>20001){rowOverflow=true;row=[];return;}}
+  rows.push({cells:row,line:rowLine});row=[];};
+ while(i<text.length&&!rowOverflow){const ch=text[i];
+  if(inQ){if(ch==='"'){if(text[i+1]==='"'){field+='"';i+=2;continue;}inQ=false;i++;continue;}
+   if(ch==="\n")line++;field+=ch;i++;continue;}
+  if(ch==='"'){if(field.trim()!=="")return{error:["اقتباس في موضع غير صالح عند السطر "+line,"Misplaced quote at line "+line]};
+   inQ=true;i++;continue;}
+  if(ch===","){pushField();i++;continue;}
+  if(ch==="\r"){i++;continue;}
+  if(ch==="\n"){pushRow();line++;rowLine=line;i++;continue;}
+  field+=ch;i++;}
+ if(inQ)return{error:["اقتباس غير مغلق في نهاية الملف","Unclosed quote at end of file"]};
+ if(!rowOverflow&&(field!==""||row.length))pushRow();
+ if(rowOverflow)return{error:["تجاوز حد 20000 صف بيانات — رُفض التحليل كله","Data row limit of 20000 exceeded — whole analysis rejected"]};
+ const data=[];let seenNonEmpty=false;
+ for(const r of rows){
+  if(r.cells.length===1&&r.cells[0].trim()==="")continue;
+  const isFirst=!seenNonEmpty;seenNonEmpty=true;
+  if(r.cells.length!==2)return{error:["السطر "+r.line+": يلزم عمودان بالضبط (وجد "+r.cells.length+")","Line "+r.line+": exactly two columns required (found "+r.cells.length+")"]};
+  const a=r.cells[0].trim(),b=r.cells[1].trim();
+  if(/freq/i.test(a)&&/level|db/i.test(b)){
+   if(isFirst)continue; // header only as first non-empty row
+   return{error:["السطر "+r.line+": صف ترويسة في غير الموضع الأول — رُفض التحليل كله","Line "+r.line+": header row not in first position — whole analysis rejected"]};}
+  if(!DEC_RE.test(a)||!DEC_RE.test(b))return{error:["السطر "+r.line+": قيم غير عشرية/غير عددية (تُقبل الأعداد العشرية والعلمية فقط) — رُفض التحليل كله","Line "+r.line+": non-decimal/non-numeric values (decimal/scientific numerals only) — whole analysis rejected"]};
+  const f=Number(a),L=Number(b);
+  if(!fin(f)||!fin(L))return{error:["السطر "+r.line+": قيم غير منتهية — رُفض التحليل كله","Line "+r.line+": non-finite values — whole analysis rejected"]};
+  if(f<1||f>100000)return{error:["السطر "+r.line+": تردد خارج [1,100000] Hz — رُفض التحليل كله","Line "+r.line+": frequency outside [1,100000] Hz — whole analysis rejected"]};
+  if(L<-50||L>200)return{error:["السطر "+r.line+": مستوى خارج [−50,200] dB — رُفض التحليل كله","Line "+r.line+": level outside [−50,200] dB — whole analysis rejected"]};
+  data.push({f,L,line:r.line});
+  if(data.length>20000)return{error:["تجاوز حد 20000 صف","Row limit of 20000 exceeded"]};}
+ if(!data.length)return{error:["لا صفوف بيانات صالحة","No valid data rows"]};
+ const seen=new Set();
+ for(const d of data){if(seen.has(d.f))return{error:["السطر "+d.line+": تردد مكرر "+d.f+" Hz — رُفض التحليل كله","Line "+d.line+": duplicate frequency "+d.f+" Hz — whole analysis rejected"]};seen.add(d.f);}
+ data.sort((x,y)=>x.f-y.f);
+ return{data};}
+function clearCsvResults(){["rCsvN","rCsvOverall","rCsvA","rCsvPeakF","rCsvPeakL","rCsvCentroid"].forEach(id=>setRes(id,"—"));
+ clearPlot("csvPlot");Object.assign(S,{csvOk:false,csvN:null,csvOverall:null,csvA:null,csvPeakF:null,csvCentroid:null});}
+function analyzeCsv(){
+ const text=$("csvText").value;
+ if(!text.trim()){csvData=null;S.csvInvalid=false;clearCsvResults();
+  setCsvWarn(["لا بيانات CSV بعد — الصق بيانات أو جرّب العيّنة الاصطناعية الموسومة.","No CSV data yet — paste data or try the labelled synthetic sample."]);return;}
+ const res=parseCsvStrict(text);
+ if(res.error){csvData=null;clearCsvResults();S.csvInvalid=true;
+  setCsvWarn(["رُفض CSV: "+res.error[0]+". لم تُبتلع أي صفوف بصمت ومُسحت النتائج القديمة.",
+              "CSV rejected: "+res.error[1]+". No rows were silently swallowed and stale results were cleared."]);return;}
+ S.csvInvalid=false;csvData=res.data;
+ const overall=logSum(csvData.map(d=>d.L));
+ const overallA=logSum(csvData.map(d=>d.L+aWeight(d.f)));
+ const peak=csvData.reduce((a,b)=>b.L>a.L?b:a);
+ const wSum=csvData.reduce((s,d)=>s+Math.pow(10,d.L/10),0);
+ const centroid=csvData.reduce((s,d)=>s+d.f*Math.pow(10,d.L/10),0)/wSum;
+ if(![overall,overallA,centroid].every(fin)){csvData=null;clearCsvResults();S.csvInvalid=true;
+  setCsvWarn(["رُفض CSV: فيض عددي في المجاميع المشتقة.","CSV rejected: numerical overflow in derived sums."]);return;}
+ setRes("rCsvN",csvData.length);setRes("rCsvOverall",overall);setRes("rCsvA",overallA);
+ setRes("rCsvPeakF",peak.f);setRes("rCsvPeakL",peak.L);setRes("rCsvCentroid",centroid);
+ setCsvWarn(csvSynthetic?["عيّنة اصطناعية موسومة (ليست قياساً): طيف أوكتاف مولّد للتعليم فقط.","Labelled synthetic sample (not a measurement): generated octave spectrum for education only."]:null);
+ plot($("csvPlot"),[{pts:csvData.map(d=>[Math.log10(d.f),d.L]),label:lang==="ar"?"مستوى النطاق (x: log10 Hz)":"band level (x: log10 Hz)"},
+  {pts:csvData.map(d=>[Math.log10(d.f),d.L+aWeight(d.f)]),label:lang==="ar"?"مرجّح A تقريبي":"approx. A-weighted",color:"#c084fc",dash:[5,4]}],
+  {xlabel:"log10(Hz)",ylabel:"dB"});
+ Object.assign(S,{csvOk:true,csvN:csvData.length,csvOverall:overall,csvA:overallA,csvPeakF:peak.f,csvPeakL:peak.L,csvCentroid:centroid});
+}
+
+// ---------- export ----------
+function cleanDeep(v){if(typeof v==="number")return fin(v)?v:null;
+ if(Array.isArray(v))return v.map(cleanDeep);
+ if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=cleanDeep(v[k]);return o;}return v;}
+function exportDataRaw(){
+ const valid=!!(S.basicsOk&&S.roomOk&&S.matOk&&S.ctrlOk&&S.hearOk&&!S.csvInvalid);
+ return{lab:"LAB 28 — Acoustics Engineering & Noise Control Lab",
+  developer:"Developer Mortada / المطور مرتضى",valid,
+  labelledSimplifiedModels:true,syntheticSample:csvSynthetic&&!!csvData,
+  inputs:Object.fromEntries([...document.querySelectorAll("input[type=number],select")].map(el=>[el.id,el.value])),
+  results:{speedOfSound_m_s:S.c??null,spl_r1_dB:S.spl1??null,spl_r2_dB:S.spl2??null,lw_dB:S.lw??null,
+   combinedSources_dB:S.lsum??null,volume_m3:S.vol??null,rt60Sabine_s:S.rtSab??null,rt60Eyring_s:S.rtEyr??null,
+   schroeder_Hz:S.sch??null,criticalDistance_m:S.dc??null,firstModes:S.modes??null,
+   nrcCeiling:S.nrcCeil??null,bandAbsorption_m2:S.bandA??null,bandRt60_s:S.bandRt??null,
+   addedAbsorptionRequired_m2:S.aReq??null,massLawTL_dB:S.tl??null,compositeTL_dB:S.tlComp??null,
+   barrierIL_dB:S.barrierIl??null,helmholtz_Hz:S.helm??null,quarterWave_Hz:S.qwF??null,
+   expansionChamberTL_dB:S.expTl??null,leq_dBA:S.leq??null,twa8_dBA:S.twa??null,
+   doseNiosh_pct:S.doseNiosh??null,doseOsha_pct:S.doseOsha??null,
+   csv:csvData?{bands:S.csvN,overall_dB:S.csvOverall,aWeighted_dBA:S.csvA,peakBand_Hz:S.csvPeakF,centroid_Hz:S.csvCentroid}:null}};}
+const exportData=()=>cleanDeep(exportDataRaw());
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);}
+const csvSafe=v=>{let s=String(v??"");
+ if(!DEC_RE.test(s.trim())&&/^[=+\-@\t\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';};
+$("expCsv").addEventListener("click",()=>{
+ const d=exportData(),rows=[["key","value"]];
+ const walk=(o,p)=>{for(const k in o){const v=o[k];
+  if(v&&typeof v==="object"&&!Array.isArray(v))walk(v,p+k+".");
+  else rows.push([p+k,Array.isArray(v)?JSON.stringify(v):v]);}};
+ walk(d,"");
+ download("lab28-acoustics-noise.csv",rows.map(r=>r.map(csvSafe).join(",")).join("\n"),"text/csv");
+ logEv("صُدّر CSV","CSV exported");});
+$("expJson").addEventListener("click",()=>{
+ download("lab28-acoustics-noise.json",JSON.stringify(exportData(),null,2),"application/json");
+ logEv("صُدّر JSON","JSON exported");});
+$("csvAnalyze").addEventListener("click",()=>{analyzeCsv();
+ if(csvData)logEv("حُلّل طيف CSV: "+S.csvN+" نطاق","CSV spectrum analysed: "+S.csvN+" bands");});
+$("csvClear").addEventListener("click",()=>{$("csvText").value="";$("csvFile").value="";
+ csvData=null;csvSynthetic=false;S.csvInvalid=false;clearCsvResults();setCsvWarn(null);
+ logEv("مُسح طيف CSV","CSV spectrum cleared");});
+$("csvSample").addEventListener("click",()=>{
+ csvSynthetic=true;
+ $("csvText").value="freq_hz,level_db\n125,72\n250,78\n500,84\n1000,86\n2000,82\n4000,76\n8000,68";
+ analyzeCsv();logEv("حُمّلت عيّنة طيف اصطناعية موسومة","Labelled synthetic spectrum sample loaded");});
+$("csvFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024){csvData=null;csvSynthetic=false;clearCsvResults();S.csvInvalid=true;
+  setCsvWarn(["الملف أكبر من 5 MB — رُفض ومُسحت النتائج القديمة.","File larger than 5 MB — rejected and stale results cleared."]);return;}
+ f.text().then(t=>{csvSynthetic=false;$("csvText").value=t;analyzeCsv();
+  if(csvData)logEv("رُفع وحُلّل ملف CSV","CSV file uploaded and analysed");})
+ .catch(()=>{csvData=null;csvSynthetic=false;clearCsvResults();S.csvInvalid=true;
+  setCsvWarn(["تعذّرت قراءة الملف — مُسحت النتائج القديمة.","Could not read the file — stale results cleared."]);});});
+$("csvText").addEventListener("input",()=>{csvSynthetic=false;
+ if(csvData||S.csvInvalid){csvData=null;S.csvInvalid=false;clearCsvResults();
+  setCsvWarn(["تغيّرت البيانات — اضغط «حلّل الطيف» لإعادة التحليل. مُسحت النتائج القديمة.",
+              "Data changed — press Analyse spectrum to re-analyse. Stale results cleared."]);}});
+
+// ---------- recompute / language ----------
+function recompute(){basicsCalc();roomCalc();matCalc();ctrlCalc();hearCalc();
+ if(csvData)analyzeCsv();else clearPlot("csvPlot");}
+let rafPending=false;
+function scheduleRecompute(){if(rafPending)return;rafPending=true;
+ requestAnimationFrame(()=>{rafPending=false;recompute();});}
+document.querySelectorAll("input[type=number],select").forEach(el=>
+ el.addEventListener("input",scheduleRecompute));
+let resizeTimer;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(recompute,200);});
+function setLang(l){lang=l;
+ document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ try{localStorage.setItem("lab28-lang",l);}catch(e){}
+ try{const u=new URL(location.href);u.searchParams.set("lang",l);
+  history.replaceState(null,"",u.pathname+"?"+u.searchParams.toString()+u.hash);}catch(e){}
+ document.querySelectorAll("[data-ar-label]").forEach(el=>{
+  const t=l==="ar"?el.dataset.arLabel:el.dataset.enLabel;
+  if(t!==undefined)el.setAttribute("aria-label",t);});
+ document.querySelectorAll("[data-ar]").forEach(el=>{
+  const t=l==="ar"?el.dataset.ar:el.dataset.en;if(t!==undefined)el.textContent=t;});
+ $("langAr").setAttribute("aria-pressed",l==="ar"?"true":"false");
+ $("langEn").setAttribute("aria-pressed",l==="en"?"true":"false");
+ $("sabInput").placeholder=l==="ar"?"اسأل صابونة…":"Ask Sabouna…";
+ $("sabInput").setAttribute("aria-label",l==="ar"?"اسأل صابونة AI":"Ask Sabouna AI");
+ $("sabBtn").setAttribute("aria-label",l==="ar"?"صابونة AI":"Sabouna AI");
+ $("sabPanel").setAttribute("aria-label",l==="ar"?"صابونة AI":"Sabouna AI");
+ $("sabMsgs").setAttribute("aria-label",l==="ar"?$("sabMsgs").dataset.arLabel:$("sabMsgs").dataset.enLabel);
+ renderLog();buildQuick();recompute();
+ if(lastCsvWarn)setCsvWarn(lastCsvWarn);}
+$("langAr").addEventListener("click",()=>setLang("ar"));
+$("langEn").addEventListener("click",()=>setLang("en"));
+
+// ---------- Sabouna AI ----------
+const sabHistory=[];
+const vOr=(v,u)=>fin(v)?fmt(v)+" "+u:(lang==="ar"?"غير متاح (راجع التحذيرات)":"unavailable (see warnings)");
+const SAB_KB=[
+ {keys:["ما هذا المختبر","ما هو هذا المختبر","هذا المختبر","عن المختبر","what is this lab","about this lab"],
+  ar:()=>"هذا مختبر LAB 28 لهندسة الصوتيات والتحكم بالضوضاء من MURTAZA ENGINEERING & TECHNOLOGY LABS: أساسيات SPL وصوتيات غرف RT60 وأنماط، مواد امتصاص لكل نطاق، فقد نقل وحاجز ورنانات، تعرض سمعي وجرعة NIOSH/OSHA، وتحليل طيف CSV — نماذج مبسطة موسومة، تعليمي فقط.",
+  en:()=>"This is LAB 28, the Acoustics Engineering & Noise Control Lab from MURTAZA ENGINEERING & TECHNOLOGY LABS: SPL basics, room RT60 and modes, per-band absorption materials, transmission loss, barrier and resonators, hearing exposure with NIOSH/OSHA dose, and CSV spectrum analysis — labelled simplified models, educational only."},
+ {keys:["كيف أستخدم","كيف استخدم","طريقة الاستخدام","كيف يعمل المختبر","how to use","how do i use","how does this lab work"],
+  ar:()=>"غيّر أي مدخل في الأقسام 1–5 فتتحدث النتائج ولوحة التحكم والرسوم فوراً. في القسم 6 الصق CSV ثم اضغط «حلّل الطيف» أو ارفع ملفاً (حد 5 MB). صدّر CSV/JSON من لوحة التحكم، وبدّل اللغة من الأعلى.",
+  en:()=>"Change any input in sections 1–5 and results, dashboard and plots update instantly. In section 6 paste CSV then press Analyse spectrum, or upload a file (5 MB limit). Export CSV/JSON from the dashboard and switch language at the top."},
+ {keys:["من أنت","من انت","ما اسمك","اسمك","who are you","what is your name","your name"],
+  ar:()=>"أنا صابونة AI، مساعدة المطور مرتضى / Developer Mortada داخل هذا المختبر. أجيب محلياً عن بياناتك الحية، والأسئلة العامة عبر خدمة صابونة.",
+  en:()=>"I am Sabouna AI, Developer Mortada's / المطور مرتضى assistant inside this lab. I answer live-data questions locally and general questions via the Sabouna service."},
+ {keys:["كيف أتواصل مع المطور","التواصل مع المطور","تواصل المطور","contact developer","contact the developer","how to contact the developer"],
+  ar:()=>"تواصل مع المطور مرتضى: Instagram @hd34، هاتف +17633422732 و+447576061496.",
+  en:()=>"Contact Developer Mortada: Instagram @hd34, phone +17633422732 and +447576061496."},
+ {keys:["اشرح لوحة التحكم","لوحة التحكم","explain dashboard","explain the dashboard","live dashboard"],
+  ar:()=>"لوحة التحكم 14 مؤشراً حياً محسوباً من مدخلاتك: سرعة الصوت وSPL وLw ومجموع المصادر وRT60 سابين/آيرينغ وشرودر والمسافة الحرجة وNRC وفقد النقل والمركّب وفقد الحاجز وLeq وجرعة NIOSH. القيم الحالية: RT60 سابين "+vOr(S.rtSab,"s")+"، Leq "+vOr(S.leq,"dBA")+"، جرعة NIOSH "+vOr(S.doseNiosh,"%")+".",
+  en:()=>"The dashboard shows 14 live indicators computed from your inputs: speed of sound, SPL, Lw, combined sources, Sabine/Eyring RT60, Schroeder frequency, critical distance, NRC, TL, composite TL, barrier loss, Leq and NIOSH dose. Current values: Sabine RT60 "+vOr(S.rtSab,"s")+", Leq "+vOr(S.leq,"dBA")+", NIOSH dose "+vOr(S.doseNiosh,"%")+"."},
+ {keys:["من صنعك","من طورك","who made you","who developed you","your developer","مطورك"],
+  ar:()=>"أنا صابونة AI، صنّعني وطوّرني المطور مرتضى / Developer Mortada. اسألني عن بيانات مختبر الصوتيات الحية.",
+  en:()=>"I am Sabouna AI, made and developed by Developer Mortada / المطور مرتضى. Ask me about your live acoustics-lab data."},
+ {keys:["rt60","زمن الصدى","الصدى","reverberation"],
+  ar:()=>"زمن الصدى الحالي: سابين "+vOr(S.rtSab,"s")+" وآيرينغ "+vOr(S.rtEyr,"s")+" لحجم غرفة "+vOr(S.vol,"m³")+". سابين يفترض مجالاً منتشراً (مبسط موسوم) ويفقد دقته عند امتصاص مرتفع.",
+  en:()=>"Current RT60: Sabine "+vOr(S.rtSab,"s")+" and Eyring "+vOr(S.rtEyr,"s")+" for room volume "+vOr(S.vol,"m³")+". Sabine assumes a diffuse field (labelled simplified) and loses accuracy at high absorption."},
+ {keys:["spl","مستوى ضغط الصوت","ضغط الصوت","sound pressure"],
+  ar:()=>"SPL الحالي عند r1 هو "+vOr(S.spl1,"dB")+" وعند r2 هو "+vOr(S.spl2,"dB")+" (تربيع عكسي + امتصاص جوي تقريبي موسوم)، وسرعة الصوت "+vOr(S.c,"m/s")+".",
+  en:()=>"Current SPL at r1 is "+vOr(S.spl1,"dB")+" and at r2 "+vOr(S.spl2,"dB")+" (inverse-square + labelled approx. air absorption), speed of sound "+vOr(S.c,"m/s")+"."},
+ {keys:["أنماط الغرفة","نمط الغرفة","room modes","room mode","شرودر","schroeder"],
+  ar:()=>"تردد شرودر الحالي "+vOr(S.sch,"Hz")+" (تقريب موسوم)؛ أدنى نمط محسوب "+(S.modes&&S.modes[0]?fmt(S.modes[0].f)+" Hz":"غير متاح")+". الأنماط لغرفة مستطيلة بجدران صلبة، أوامر ≤3 فقط.",
+  en:()=>"Current Schroeder frequency "+vOr(S.sch,"Hz")+" (labelled approx.); lowest computed mode "+(S.modes&&S.modes[0]?fmt(S.modes[0].f)+" Hz":"unavailable")+". Modes assume a rectangular rigid-walled room, orders ≤3 only."},
+ {keys:["nrc","مواد الامتصاص","معامل الامتصاص","امتصاص الصوت","مواد صوتية","acoustic materials","acoustic material","absorption coefficient","sound absorption","acoustic absorption"],
+  ar:()=>"NRC مادة السقف المحسوب "+vOr(S.nrcCeil,"")+" والامتصاص الكلي عند 500 Hz هو "+vOr(S.a500,"m²")+" وRT60 عندها "+vOr(S.rt500,"s")+". قيم α إعدادات نموذجية موسومة لا قياسات منتج.",
+  en:()=>"Computed ceiling-material NRC "+vOr(S.nrcCeil,"")+", total absorption at 500 Hz "+vOr(S.a500,"m²")+", RT60 there "+vOr(S.rt500,"s")+". α values are labelled typical presets, not product measurements."},
+ {keys:["فقد النقل","transmission loss","قانون الكتلة","mass law"],
+  ar:()=>"فقد نقل الجدار بقانون الكتلة التقريبي الموسوم "+vOr(S.tl,"dB")+" والمركّب جدار+نافذة "+vOr(S.tlComp,"dB")+". قانون الكتلة يهمل الرنين والتوافق والتسربات.",
+  en:()=>"Wall TL by labelled approximate mass law "+vOr(S.tl,"dB")+", composite wall+window "+vOr(S.tlComp,"dB")+". Mass law ignores resonance, coincidence and leaks."},
+ {keys:["حاجز صوتي","حاجز الضوضاء","حاجز صوت","noise barrier","acoustic barrier","sound barrier","مايكاوا","maekawa","حيود الصوت","sound diffraction"],
+  ar:()=>"فقد إدخال الحاجز الحالي "+vOr(S.barrierIl,"dB")+" بصيغة مايكاوا التقريبية الموسومة، وعدد فرينل "+vOr(S.fresnel,"")+". قيم فوق ~20–25 dB غير واقعية — تقريب مايكاوا بلا سقف، وعند/أسفل خط الرؤية الفقد ≈0.",
+  en:()=>"Current barrier insertion loss "+vOr(S.barrierIl,"dB")+" by labelled approximate Maekawa formula, Fresnel number "+vOr(S.fresnel,"")+". Values above ~20–25 dB are unrealistic — Maekawa is an uncapped approximation, and at/below line of sight loss ≈0."},
+ {keys:["هيلمهولتز","helmholtz","رنان","resonator","ربع موجة","quarter wave"],
+  ar:()=>"تردد هيلمهولتز الحالي "+vOr(S.helm,"Hz")+" (تصحيح طرفي تقريبي موسوم) وتردد أنبوب ربع الموجة "+vOr(S.qwF,"Hz")+" وفقد غرفة التوسع عند f هو "+vOr(S.expTl,"dB")+".",
+  en:()=>"Current Helmholtz frequency "+vOr(S.helm,"Hz")+" (labelled approx. end correction), quarter-wave tube "+vOr(S.qwF,"Hz")+", expansion-chamber TL at f "+vOr(S.expTl,"dB")+"."},
+ {keys:["جرعة سمعية","جرعة الضوضاء","جرعة التعرض","تعرض سمعي","تعرض للضوضاء","hearing dose","noise dose","noise exposure","hearing exposure","niosh","osha","leq","twa"],
+  ar:()=>"Leq الحالي "+vOr(S.leq,"dBA")+" وTWA ثماني ساعات بطاقة متساوية "+vOr(S.twa,"dBA")+" وجرعة NIOSH (عتبة 80 dBA) "+vOr(S.doseNiosh,"%")+" وOSHA "+vOr(S.doseOsha,"%")+" (تعريفات موسومة، حساب تعليمي لا تقييم امتثال).",
+  en:()=>"Current Leq "+vOr(S.leq,"dBA")+", equal-energy 8-hour TWA "+vOr(S.twa,"dBA")+", NIOSH dose (80 dBA threshold) "+vOr(S.doseNiosh,"%")+", OSHA dose "+vOr(S.doseOsha,"%")+" (labelled definitions, educational not compliance)."},
+ {keys:["طيف صوتي","طيف الضوضاء","طيف csv","تحليل الطيف","نطاقات أوكتاف","ملف csv","بيانات csv","acoustic spectrum","noise spectrum","csv spectrum","spectrum analysis","octave bands","octave band","csv file","csv data"],
+  ar:()=>csvData?"طيف CSV المحلّل: "+S.csvN+" نطاق، الكلي "+fmt(S.csvOverall)+" dB، مرجّح A تقريبي "+fmt(S.csvA)+" dBA، نطاق الذروة "+fmt(S.csvPeakF)+" Hz، المركز الطيفي "+fmt(S.csvCentroid)+" Hz."+(csvSynthetic?" هذه عيّنة اصطناعية موسومة ليست قياساً.":""):"لا طيف CSV محلّل بعد — الصق بيانات في القسم 6 أو جرّب العيّنة الاصطناعية الموسومة.",
+  en:()=>csvData?"Analysed CSV spectrum: "+S.csvN+" bands, overall "+fmt(S.csvOverall)+" dB, approx. A-weighted "+fmt(S.csvA)+" dBA, peak band "+fmt(S.csvPeakF)+" Hz, spectral centroid "+fmt(S.csvCentroid)+" Hz."+(csvSynthetic?" This is the labelled synthetic sample, not a measurement.":""):"No CSV spectrum analysed yet — paste data in section 6 or try the labelled synthetic sample."},
+ {keys:["قدرة الصوت","مستوى قدرة الصوت","sound power level","sound power"],
+  ar:()=>"مستوى قدرة الصوت الحالي Lw = "+vOr(S.lw,"dB re 1pW")+" بافتراض مصدر نقطي مجال حر موسوم — لا يصح داخل غرفة صدى.",
+  en:()=>"Current sound power level Lw = "+vOr(S.lw,"dB re 1pW")+" assuming a labelled free-field point source — invalid inside a reverberant room."}];
+function sabNormalize(t){return t.toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/[؟،؛]/g," ").replace(/ة/g,"ه").replace(/ى/g,"ي")
+ .replace(/[^a-z0-9\u0600-\u06FF ]/g," ").replace(/\s+/g," ").trim();}
+function sabTokenVariants(tok){const out=new Set([tok]);
+ const prefixes=["وال","فال","بال","كال","لل","ال"];
+ if(tok.startsWith("لل")&&tok.length>3)out.add("ل"+tok.slice(2));
+ let frontier=[tok];
+ for(let depth=0;depth<3;depth++){const next=[];
+  for(const t of frontier)for(const pre of prefixes)
+   if(t.startsWith(pre)&&t.length-pre.length>=2){const v=t.slice(pre.length);
+    if(!out.has(v)){out.add(v);next.push(v);}}
+  frontier=next;if(!frontier.length)break;}
+ if(/^[a-z0-9]+$/.test(tok)){
+  if(tok.endsWith("ies")&&tok.length>3)out.add(tok.slice(0,-3)+"y");
+  if(tok.endsWith("es")&&tok.length>3)out.add(tok.slice(0,-2));
+  if(tok.endsWith("s")&&tok.length>2)out.add(tok.slice(0,-1));
+  out.add(tok+"s");out.add(tok+"es");}
+ return out;}
+function wordMatch(text,key){
+ const tToks=sabNormalize(text).split(" ").filter(Boolean);
+ const kToks=sabNormalize(key).split(" ").filter(Boolean);
+ if(!kToks.length||kToks.length>tToks.length)return false;
+ const tVars=tToks.map(sabTokenVariants),kVars=kToks.map(sabTokenVariants);
+ for(let i=0;i+kToks.length<=tToks.length;i++){let all=true;
+  for(let j=0;j<kToks.length;j++){let hit=false;
+   for(const kv of kVars[j])if(tVars[i+j].has(kv)){hit=true;break;}
+   if(!hit){all=false;break;}}
+  if(all)return true;}
+ return false;}
+function sabMsg(text,who){const box=$("sabMsgs");const d=document.createElement("div");
+ d.className="msg "+(who==="user"?"user":"bot");d.textContent=text;box.appendChild(d);
+ box.scrollTop=box.scrollHeight;return d;}
+function buildQuick(){const q=$("sabQuick");q.innerHTML="";
+ const items=lang==="ar"?["ما زمن الصدى RT60؟","ما مستوى ضغط الصوت؟","ما جرعة NIOSH؟","ما فقد نقل الجدار؟"]
+  :["What is the RT60?","What is the SPL?","What is the NIOSH dose?","What is the wall transmission loss?"];
+ items.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;
+  b.addEventListener("click",()=>sabAsk(t));q.appendChild(b);});}
+let sabBusy=false;
+function sabPushHistory(e){sabHistory.push(e);while(sabHistory.length>20)sabHistory.shift();}
+async function sabAsk(text){
+ const msg=(text||"").trim();if(!msg)return false;
+ const hit=SAB_KB.find(e=>e.keys.some(k=>wordMatch(msg,k)));
+ if(sabBusy&&!hit){sabMsg(lang==="ar"?"انتظر لحظة — صابونة تجيب عن سؤال سابق. سؤالك باقٍ في خانة الإدخال، أعد إرساله بعد انتهائها.":"Please wait — Sabouna is answering a previous question. Your question stays in the input box; send it again when she finishes.","sab");
+  return false;}
+ sabMsg(msg,"user");
+ if(hit){const reply=lang==="ar"?hit.ar():hit.en();sabMsg(reply,"sab");
+  sabPushHistory({role:"user",content:msg,local:true});
+  sabPushHistory({role:"assistant",content:reply,local:true});return true;}
+ const historyPayload=sabHistory.filter(e=>!e.local).slice(-10)
+  .map(e=>({role:e.role,content:e.content}));
+ sabPushHistory({role:"user",content:msg});
+ const thinking=sabMsg(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","sab");
+ sabBusy=true;const sendBtn=$("sabSend");if(sendBtn)sendBtn.disabled=true;
+ const fallback=lang==="ar"?"خدمة صابونة العامة غير متاحة الآن — أسئلة المختبر وبياناتك الحية أجيب عنها محلياً. جرّب سؤالاً عن RT60 أو SPL أو جرعة NIOSH أو فقد النقل."
+  :"Sabouna's general service is unavailable right now — lab and live-data questions are answered locally. Try asking about RT60, SPL, NIOSH dose or transmission loss.";
+ let reply=fallback;
+ try{const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),30000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",
+   {method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:msg,project:"LAB 28 Acoustics Engineering & Noise Control Lab",lang,history:historyPayload})});
+  clearTimeout(to);
+  if(res.ok){const data=await res.json();
+   const txt=data&&(data.reply||data.message||data.answer||data.text);
+   if(typeof txt==="string"&&txt.trim())reply=txt.trim();}}
+ catch(e){/* honest fallback above */}
+ finally{sabBusy=false;if(sendBtn)sendBtn.disabled=false;}
+ thinking.textContent=reply;
+ sabPushHistory({role:"assistant",content:reply});
+ $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return true;}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();
+ const v=$("sabInput").value;
+ sabAsk(v).then(ok=>{if(ok&&$("sabInput").value===v)$("sabInput").value="";});});
+$("sabBtn").addEventListener("click",()=>{const p=$("sabPanel");
+ const open=!p.classList.contains("open");p.classList.toggle("open",open);
+ $("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+ if(open){$("sabInput").focus();logEv("فُتحت صابونة AI","Sabouna AI opened");}});
+function closeSab(){$("sabPanel").classList.remove("open");
+ $("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSab();});
+// eyes follow pointer
+const eyeMq=window.matchMedia("(prefers-reduced-motion: reduce)");
+let eyeReduced=eyeMq.matches,eyeRaf=false,eyeX=innerWidth/2,eyeY=innerHeight/2;
+function moveEyes(){eyeRaf=false;if(eyeReduced)return;
+ const btn=$("sabBtn").getBoundingClientRect();
+ const cx=btn.left+btn.width/2,cy=btn.top+btn.height/2;
+ const dx=eyeX-cx,dy=eyeY-cy,d=Math.hypot(dx,dy)||1;
+ const mx=Math.max(-4,Math.min(4,dx/d*4)),my=Math.max(-4,Math.min(4,dy/d*4));
+ document.querySelectorAll(".pupil").forEach(p=>p.style.transform=`translate(${mx}px,${my}px)`);}
+function queueEyes(x,y){if(eyeReduced)return;eyeX=x;eyeY=y;
+ if(!eyeRaf){eyeRaf=true;requestAnimationFrame(moveEyes);}}
+window.addEventListener("pointermove",e=>queueEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener("pointerdown",e=>queueEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches[0])queueEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+if(eyeMq.addEventListener)eyeMq.addEventListener("change",e=>{eyeReduced=e.matches;
+ if(eyeReduced)document.querySelectorAll(".pupil").forEach(p=>p.style.transform="");});
+
+// ---------- hero: animated sound waves + spectrum bars ----------
+(function hero(){
+ const cv=$("heroCanvas");if(!cv)return;const ctx=cv.getContext("2d");
+ const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
+ let reduced=mq.matches,raf=null,t0=performance.now(),heroVisible=true;
+ function frame(now){
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const W=cv.clientWidth||800,H=cv.clientHeight||300;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const t=reduced?0:(now-t0)/1000;
+  const cx=W*0.30,cy=H*0.52;
+  // speaker
+  ctx.fillStyle="#7dd3fc";ctx.strokeStyle="#eef6ff";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx-34,cy-12);ctx.lineTo(cx-16,cy-12);ctx.lineTo(cx+8,cy-34);
+  ctx.lineTo(cx+8,cy+34);ctx.lineTo(cx-16,cy+12);ctx.lineTo(cx-34,cy+12);ctx.closePath();
+  ctx.fillStyle="rgba(125,211,252,.35)";ctx.fill();ctx.stroke();
+  const pulse=1+0.12*Math.sin(t*6);
+  ctx.beginPath();ctx.arc(cx-24,cy,7*pulse,0,7);ctx.fillStyle="#34d399";ctx.fill();
+  // expanding wave arcs
+  const cols=["#34d399","#7dd3fc","#c084fc"];
+  for(let i=0;i<7;i++){const ph=((t*0.55+i/7)%1);const r=18+ph*Math.min(W,H)*0.62;
+   ctx.beginPath();ctx.arc(cx+10,cy,r,-0.85,0.85);
+   ctx.strokeStyle=cols[i%3];ctx.globalAlpha=0.85*(1-ph)+0.08;ctx.lineWidth=3;ctx.stroke();}
+  ctx.globalAlpha=1;
+  // spectrum bars right side (scaled to fit: end <= 0.97W at any width)
+  const bx=W*0.62,base=H*0.82,avail=Math.max(24,W*0.97-bx);
+  const gap=Math.min(7,avail*0.03),bw=Math.max(3,(avail-7*gap)/8);
+  const rr=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);ctx.beginPath();
+   if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return;}
+   ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+   ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+   ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+   ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();};
+  for(let i=0;i<8;i++){const hgt=(0.25+0.65*Math.abs(Math.sin(t*2.2+i*0.9)))*H*0.52;
+   const g=ctx.createLinearGradient(0,base-hgt,0,base);
+   g.addColorStop(0,cols[i%3]);g.addColorStop(1,"rgba(52,211,153,.25)");
+   ctx.fillStyle=g;
+   const x=bx+i*(bw+gap);rr(x,base-hgt,bw,hgt,5);ctx.fill();}
+  // particles
+  for(let i=0;i<26;i++){const px=(i*97.3+t*22*(1+i%3))%W,py=(i*57.7)%H+8*Math.sin(t*2+i);
+   ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fillStyle="rgba(238,246,255,.55)";ctx.fill();}
+  if(!reduced&&!document.hidden&&heroVisible)raf=requestAnimationFrame(frame);}
+ raf=requestAnimationFrame(frame);
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&!reduced&&heroVisible){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}});
+ if(typeof IntersectionObserver!=="undefined"){
+  new IntersectionObserver(es=>{for(const e of es){heroVisible=e.isIntersecting;
+   if(heroVisible&&!reduced&&!document.hidden){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
+   else if(!heroVisible)cancelAnimationFrame(raf);}}).observe(cv);}
+ if(mq.addEventListener)mq.addEventListener("change",e=>{reduced=e.matches;
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);});
+ let hr;window.addEventListener("resize",()=>{clearTimeout(hr);
+  hr=setTimeout(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);},200);});
+})();
+
+// ---------- animation v2 minimal inline (scroll progress + card tilt; content never hidden) ----------
+(function animV2(){
+ const bar=$("scrollProg");
+ let ticking=false;
+ function upd(){ticking=false;if(!bar)return;
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  const k=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+  bar.style.transform="scaleX("+k+")";}
+ window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(upd);}},{passive:true});
+ upd();
+ try{
+  if(window.matchMedia&&window.matchMedia("(pointer: fine)").matches&&!prefersReduced()){
+   document.querySelectorAll("section.card,.dash").forEach(card=>{
+    card.addEventListener("pointermove",e=>{
+     const r=card.getBoundingClientRect();if(!r.width||!r.height)return;
+     const dx=(e.clientX-r.left)/r.width-0.5,dy=(e.clientY-r.top)/r.height-0.5;
+     card.style.transform="perspective(900px) rotateY("+(dx*2.4).toFixed(2)+"deg) rotateX("+(-dy*2.4).toFixed(2)+"deg)";});
+    card.addEventListener("pointerleave",()=>{card.style.transform="";});});}
+ }catch(e){}
+})();
+
+// ---------- init ----------
+(function init(){
+ const q=new URLSearchParams(location.search).get("lang");
+ let stored=null;try{stored=localStorage.getItem("lab28-lang");}catch(e){}
+ lang=(q==="en"||q==="ar")?q:(stored==="en"?"en":"ar");
+ setLang(lang);
+ logEv("حُمّل مختبر الصوتيات LAB 28","LAB 28 acoustics lab loaded");
+ sabMsg(lang==="ar"?"مرحباً! أنا صابونة AI. اسألني عن بياناتك الحية: RT60، SPL، أنماط الغرفة، فقد النقل، الحاجز، هيلمهولتز، جرعة NIOSH/OSHA، أو طيف CSV. تعليمي فقط."
+  :"Hi! I am Sabouna AI. Ask me about your live data: RT60, SPL, room modes, transmission loss, barrier, Helmholtz, NIOSH/OSHA dose, or CSV spectrum. Educational only.","sab");
+})();
+
+</script>
+</body>
+</html>
